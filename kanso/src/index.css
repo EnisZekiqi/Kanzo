@@ -1,0 +1,105 @@
+
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-content: var(--primary-content);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-light: var(--primary-light);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-content: var(--secondary-content);
+  --color-secondary-dark: var(--secondary-dark);
+  --color-secondary-light: var(--secondary-light);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+
+  --color-copy: var(--copy);
+  --color-copy-light: var(--copy-light);
+  --color-copy-lighter: var(--copy-lighter);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-success-content: var(--success-content);
+  --color-warning-content: var(--warning-content);
+  --color-error-content: var(--error-content);
+}
+
+:root {
+--primary: #21d2ed;
+--primary-content: #010c0e;
+--primary-dark: #10b2cb;
+--primary-light: #50dcf1;
+
+--secondary: #a221ed;
+--secondary-content: #ffffff;
+--secondary-dark: #8610cb;
+--secondary-light: #b650f1;
+
+--background: #0F0F11;
+--foreground: #121214;
+--border: #3b4345;
+
+--copy: #fbfbfb;
+--copy-light: #d6dbdc;
+--copy-lighter: #9fabac;
+
+--success: #21ed21;
+--warning: #eded21;
+--error: #ed2121;
+--success-content: #010e01;
+--warning-content: #0e0e01;
+--error-content: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #c084fc;
+    --accent-bg: rgba(192, 132, 252, 0.15);
+    --accent-border: rgba(192, 132, 252, 0.5);
+    --social-bg: rgba(47, 48, 58, 0.5);
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
+}
+
+#root {
+  width: 100%;
+  margin: 0 auto;
+  min-height: 100svh;
+}
+
+body {
+  margin: 0;
+ 
+}
+.choose{
+  background-image:url('../public/choose.png');
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:cover;
+  filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.noiswe{
+  background-image:url('https://www.hover.dev/black-noise.png');
+
+  opacity:0.025;
+}
+html {
+  font-family: Onest, "Onest Placeholder", sans-serif;
+  background-color: var(--background);
+}
