@@ -1,9 +1,11 @@
 import { request } from "./apiClient";
-import {registerSchema, verifySchema} from "../schema/users"
+import {loginSchema, registerSchema, verifySchema} from "../schema/users"
 import z from "zod";
+import type { joinCompanySchema } from "@/schema/company";
 
 export type RegisterUser = z.infer<typeof registerSchema>;
 export type verifyUser = z.infer<typeof verifySchema>
+export type loginUser = z.infer<typeof loginSchema>
 
 export const apiClient ={
     users:{
@@ -21,6 +23,21 @@ export const apiClient ={
                 credentials:"include"
             })
             return data
+        },
+        logInUser:async(payload:loginUser)=>{
+            const data = await request<unknown>('api/auth/users/login',{
+                method:'POST',
+                body:JSON.stringify(payload),
+                credentials:'include'
+            })
+            return data 
+        },
+        logOutUser:async()=>{
+             const data = await request<unknown>('api/auth/users/logout',{
+                method:'POST',
+                credentials:'include'
+            })
+            return data 
         }
     },
     auth:{

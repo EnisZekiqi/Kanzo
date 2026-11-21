@@ -11,10 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as CreateCompanyRouteImport } from './routes/create-company'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
+import { Route as DashboardDashboardRouteImport } from './routes/_dashboard.dashboard'
+import { Route as DashboardInvitationLinkRouteImport } from './routes/_dashboard.invitation-link'
+import { Route as DashboardProjectsRouteImport } from './routes/_dashboard.projects'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,6 +27,10 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateCompanyRoute = CreateCompanyRouteImport.update({
@@ -45,6 +53,21 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => AuthRoute,
 } as any)
+const DashboardDashboardRoute = DashboardDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardInvitationLinkRoute = DashboardInvitationLinkRouteImport.update({
+  id: '/invitation-link',
+  path: '/invitation-link',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardProjectsRoute = DashboardProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +75,9 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/dashboard': typeof DashboardDashboardRoute
+  '/invitation-link': typeof DashboardInvitationLinkRoute
+  '/projects': typeof DashboardProjectsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,34 +85,62 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/dashboard': typeof DashboardDashboardRoute
+  '/invitation-link': typeof DashboardInvitationLinkRoute
+  '/projects': typeof DashboardProjectsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
+  '/_dashboard': typeof DashboardRouteWithChildren
   '/create-company': typeof CreateCompanyRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/_dashboard/dashboard': typeof DashboardDashboardRoute
+  '/_dashboard/invitation-link': typeof DashboardInvitationLinkRoute
+  '/_dashboard/projects': typeof DashboardProjectsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/create-company' | '/verify-email' | '/login' | '/signup'
+  fullPaths:
+    | '/'
+    | '/create-company'
+    | '/verify-email'
+    | '/login'
+    | '/signup'
+    | '/dashboard'
+    | '/invitation-link'
+    | '/projects'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/create-company' | '/verify-email' | '/login' | '/signup'
+  to:
+    | '/'
+    | '/create-company'
+    | '/verify-email'
+    | '/login'
+    | '/signup'
+    | '/dashboard'
+    | '/invitation-link'
+    | '/projects'
   id:
     | '__root__'
     | '/'
     | '/_auth'
+    | '/_dashboard'
     | '/create-company'
     | '/verify-email'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/_dashboard/dashboard'
+    | '/_dashboard/invitation-link'
+    | '/_dashboard/projects'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
+  DashboardRoute: typeof DashboardRouteWithChildren
   CreateCompanyRoute: typeof CreateCompanyRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
 }
@@ -105,6 +159,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_dashboard': {
+      id: '/_dashboard'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create-company': {
@@ -135,6 +196,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_dashboard/dashboard': {
+      id: '/_dashboard/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardDashboardRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/invitation-link': {
+      id: '/_dashboard/invitation-link'
+      path: '/invitation-link'
+      fullPath: '/invitation-link'
+      preLoaderRoute: typeof DashboardInvitationLinkRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/projects': {
+      id: '/_dashboard/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof DashboardProjectsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
@@ -150,9 +232,26 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface DashboardRouteChildren {
+  DashboardDashboardRoute: typeof DashboardDashboardRoute
+  DashboardInvitationLinkRoute: typeof DashboardInvitationLinkRoute
+  DashboardProjectsRoute: typeof DashboardProjectsRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardDashboardRoute: DashboardDashboardRoute,
+  DashboardInvitationLinkRoute: DashboardInvitationLinkRoute,
+  DashboardProjectsRoute: DashboardProjectsRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
+  DashboardRoute: DashboardRouteWithChildren,
   CreateCompanyRoute: CreateCompanyRoute,
   VerifyEmailRoute: VerifyEmailRoute,
 }

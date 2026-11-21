@@ -19,4 +19,8 @@ export const verifySchema = z.object({
    code:z.string().length(6, "Verification code must be 6 characters")
 })
 
+export const loginSchema = z.object({
+  email: z.string().email("Enter a valid email address, such as name@example.com"),
+  password: z.string().min(1, "Password is required"),
+});
 

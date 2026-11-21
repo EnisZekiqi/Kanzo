@@ -28,7 +28,7 @@ const Toast = () => {
         animate={{opacity:1,y:0}}
         exit={{opacity:0,y:15}}
         transition={{duration:0.3,ease:'easeOut'}}
-        className="fixed bottom-4 right-4 space-y-2 w-[300px] p-2 z-[1000] bg-foreground rounded-2xl border border-border">
+        className="fixed bottom-4 right-4 space-y-2 w-[300px] p-2 z-[5000] bg-foreground rounded-2xl border border-border">
          <div className="flex justify-between w-full items-center">
             <div className="flex items-center gap-2">
             <span className={`rounded-full p-0.5 ${toastStyle.bgicon}`}>{toastStyle.icon}</span>

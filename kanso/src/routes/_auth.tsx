@@ -1,7 +1,20 @@
-import { createFileRoute, Link, Outlet,useMatchRoute  } from '@tanstack/react-router'
+import { API } from '@/api'
+import { createFileRoute, Link, Outlet,redirect,useMatchRoute  } from '@tanstack/react-router'
 import { ArrowDown } from 'lucide-react'
 
 export const Route = createFileRoute('/_auth')({
+  beforeLoad: async ({ context }) => {
+      const session = await context.queryClient.ensureQueryData({
+        queryKey: ['auth-session'],
+        queryFn: API.auth.getSession,
+        
+      })
+    
+      if (session.stage === 'dashboard') {
+        throw redirect({ to: '/dashboard' })
+      }
+      return {session}
+    },
   component: RouteComponent,
 })
 

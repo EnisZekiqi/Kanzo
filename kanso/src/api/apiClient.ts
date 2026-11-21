@@ -3,7 +3,17 @@ const BASE_URL = (
 ).replace(/\/+$/, "");
 
 
+export class ApiError extends Error {
+  status: number
+  data: unknown
 
+  constructor(message: string, status: number, data?: unknown) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.data = data
+  }
+}
 function apiUrl(path: string) {
   return `${BASE_URL}/${path.replace(/^\/+/, "")}`;
 }
@@ -32,46 +42,40 @@ async function parseResponse<T>(response: Response): Promise<T> {
 export async function request<T>(
   path: string,
   options: RequestInit = {},
-  alreadyRetried: boolean = false
+  alreadyRetried = false
 ): Promise<T> {
   const headers = {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
     ...options.headers,
-  };
+  }
 
+  const response = await fetch(apiUrl(path), {
+    ...options,
+    headers,
+    credentials: 'include',
+  })
+
+  const body = await response.text()
+
+  let data: unknown = body
 
   try {
-const response = await fetch(apiUrl(path), {
-  ...options,
-  headers,
-  credentials: "include",
-});
-    if (response.ok) {
-      return parseResponse<T>(response);
-    }
-
-    const status = response.status;
-
-    if (status === 429) {
-      throw new Error("Too many requests. Please try again later.");
-    }
-
-    if (status === 404) {
-      throw new Error("Resource not found. Please check the URL or try again later.");
-    }
-
-    if (status === 500) {
-      throw new Error("Internal server error. Please try again later.");
-    }
-
-    throw new Error(`HTTP_ERROR_${status}`);
-
-  } catch (error) {
-    // This catches hard network failures (e.g., internet dropped out entirely)
-    if (error instanceof TypeError && error.message === "Failed to fetch") {
-      throw new Error("Network error: Unable to reach the server. Please check your internet connection.");
-    }
-    // Re-throw so the UI mutation layer can catch it
-    throw error;
+    data = body ? JSON.parse(body) : undefined
+  } catch {
+    // Response was plain text
   }
+
+  if (!response.ok) {
+    const message =
+      typeof data === 'object' &&
+      data !== null &&
+      'error' in data &&
+      typeof data.error === 'string'
+        ? data.error
+        : `Request failed with status ${response.status}`
+
+    throw new ApiError(message, response.status, data)
+  }
+
+  return data as T
 }

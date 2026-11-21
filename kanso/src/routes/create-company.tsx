@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { API } from '@/api'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
@@ -9,16 +9,43 @@ import { useToast } from '@/utils/useToast'
 import { registerSchema } from '@/schema/users'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import type { CreateCompany, RegisterCompany } from '@/api/company'
+import type { CreateCompany, joinCompany, RegisterCompany } from '@/api/company'
 import { createCompanySchema } from '@/schema/company'
+import PendingApprovalScreen from '@/components/PendingApprovalScreen'
+import Toast from '@/components/Toast'
+
+type CreateCompanySession = {
+  stage: string
+}
+
 export const Route = createFileRoute('/create-company')({
-  
+  beforeLoad: async ({ context }) => {
+  const session = await context.queryClient.ensureQueryData({
+    queryKey: ['auth-session'],
+    queryFn: API.auth.getSession,
+    staleTime: 60_000,
+  }) as CreateCompanySession
+
+  if (session.stage !== 'company-onboarding' && session.stage !== 'join-pending') {
+    throw redirect({ to: '/signup' })
+  }
+  return { session }
+},
   component: RouteComponent,
 })
 
 function RouteComponent() {
-
+  const { session } = Route.useRouteContext()
   const [choose, setChoose] = useState<'create' | 'join' | 'other'>('other')
+
+  if (session.stage === 'join-pending') {
+    return (
+      <PendingApprovalScreen
+        session={session}
+        text="Your request to join this workspace is awaiting approval."
+      />
+    )
+  }
   
   const text = {
     create:{title:'Create a Workspace',describe:'If you have a company create the company information and details'},
@@ -27,7 +54,7 @@ function RouteComponent() {
   }
 
   const choosenItem = text[choose]
-  console.log(choose,choosenItem.title)
+
   return (
   <section
   style={{
@@ -106,9 +133,20 @@ function RouteComponent() {
 
 function CreateWorkForm() {
 
+const {data:info,isLoading,error}=useQuery({
+    queryKey:['create-company'],
+    queryFn:()=>API.companyMe.getDetails(),
+   
+    retry:false
+    
+  })
+  const recommendation = info?.companyRecommendation
+
+
+
   const navigate = useNavigate()
   const {showToast}=useToast()
-
+ const queryClient = useQueryClient()
   const registerCompanyForm = useForm<CreateCompany>({
   resolver: zodResolver(createCompanySchema),
   mode: "onBlur",
@@ -120,14 +158,15 @@ function CreateWorkForm() {
       const response = await API.companyMe.createCompany(company)
       return response
     },
-    onSuccess:()=>{
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({
+        queryKey: ['auth-session'],
+      })
       showToast({
          kind:'success',
         message:'Company created successfully!'
       })
-      setTimeout(() => {
-        navigate({to:'/verify-email'})
-      }, 2000);
+       navigate({to:'/dashboard'})
     },
     onError: (error) => {
       console.error("API Error:", error)
@@ -135,12 +174,28 @@ function CreateWorkForm() {
     },
   })
 
+    if (isLoading) {
+    return 'Loading..'
+  }
+
+  if (error) {
+  console.error('Company onboarding query failed:', error)
+
+  return (
+    <p className="text-error">
+      {error instanceof Error ? error.message : 'Unknown error'}
+    </p>
+  )
+}
+
   return (
     <>
     <form 
         onSubmit={registerCompanyForm.handleSubmit((company)=>RegisterCompany.mutate(company))}
         className="flex flex-col items-start gap-4">
-
+          {recommendation?.shouldSuggestCompany && recommendation?.suggestedCompanyName && 
+          <h4 className='text-copy-lighter text-base mb-4'>Suggested Company name <strong className='text-primary'>{recommendation?.suggestedCompanyName}</strong></h4>
+          }
           <div className="flex items-center gap-4 w-full">
             <div className="flex flex-col items-start gap-2 w-full">
                <label htmlFor="Name" className="text-sm font-medium text-copy">Company Name</label>
@@ -181,7 +236,7 @@ function CreateWorkForm() {
               <input 
               {...registerCompanyForm.register("logoUrl")}
               autoComplete='password'
-              type='text' placeholder='Enter your password' className=" px-4 w-full py-3 text-sm text-copy outline-none focus:outline-0 focus:border-b focus:border-primary-dark rounded-xl border-b border-border bg-foreground" />
+              type='text' placeholder='https://..' className=" px-4 w-full py-3 text-sm text-copy outline-none focus:outline-0 focus:border-b focus:border-primary-dark rounded-xl border-b border-border bg-foreground" />
           {registerCompanyForm.formState.errors.logoUrl && <p className="text-xs text-error">{registerCompanyForm.formState.errors.logoUrl.message}</p>}
           </div>
           <button disabled={RegisterCompany.isPending} type='submit' className='px-4 py-3 rounded-2xl text-center hover:bg-primary-dark transition-all duration-300 w-full bg-primary text-primary-content cursor-pointer'>
@@ -192,10 +247,55 @@ function CreateWorkForm() {
   )
 }
 function JoinWorkForm() {
+  const [invitation, setInvitation] = useState('')
+  const {showToast}=useToast()
+  const queryClient = useQueryClient()
+
+  async function submitInvitation(payload: joinCompany) {
+  try {
+    const result = await API.companyMe.joinCompany(payload)
+
+    if (result.error) {
+      showToast({
+        kind: 'error',
+        message: result.error,
+      })
+      return
+    }
+
+    await queryClient.invalidateQueries({
+      queryKey: ['invitation-link'],
+    })
+
+    window.location.reload()
+  } catch (error) {
+    showToast({
+      kind: 'error',
+      message: error instanceof Error
+        ? error.message
+        : 'Unable to submit invitation request.',
+    })
+  }
+}
   return (
-    <>
-    
-    </>
+    <form onSubmit={(event) => { event.preventDefault(); void submitInvitation({ tokenHash: invitation }) }} className=''>
+      <div className="space-y-1.5 ">
+      <label className="text-xs font-medium text-copy-lighter">
+        Invitation Link
+      </label>
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2">
+        <input type='text' value={invitation} onChange={(event) => setInvitation(event.target.value)} className="truncate w-full focus:outline-0 font-mono text-sm text-copy"/>
+
+        <button
+          type="submit"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-content transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Submit
+        </button>
+      </div>
+    </div>
+    <Toast/>
+    </form>
   )
 }
 

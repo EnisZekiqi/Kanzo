@@ -6,8 +6,8 @@ export const companyMe = z.object({
     email:z.string(),
     companyRecommendation:z.object({
         shouldSuggestCompany:z.boolean(),
-        suggestedCompanyName:z.string()
-    })
+        suggestedCompanyName:z.string().nullable()
+    }).nullable()
 })
 
 export const createCompanySchema = z.object({
@@ -30,3 +30,34 @@ export const createCompanySchema = z.object({
     .url("Must be a valid URL")
     .optional(),
 })
+
+export const joinCompanySchema = z.object({
+  tokenHash:z.string().min(1,"Invitation Link is required").max(64,'The invitation link must be 64 characters or less')
+})
+
+
+export const projectMemberSchema = z.object({
+  userId: z.string(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  email: z.string().nullable(),
+  joinedAt: z.coerce.date().nullable(),
+})
+
+export const projectSchema = z.object({
+  companyId: z.string(),
+  projectId: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  projectStatus: z.enum(['ACTIVE', 'ARCHIVED']),
+  createdBy: z.string(),
+  key: z.string(),
+  inviteCode:z.string(),
+  members: z.array(projectMemberSchema),
+})
+export const createProjectSchema = z.object({
+  name: z.string().min(1).max(150),
+  description: z.string().nullable().optional(),
+  inviteCode: z.string().min(1).max(32),
+  key: z.string().min(1).max(10),
+});

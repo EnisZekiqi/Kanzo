@@ -4,7 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { verifySchema } from '@/schema/users';
 import type { verifyUser } from '@/api/users';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import type { QueryClient } from '@tanstack/react-query';
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/verify-email')({
 function RouteComponent() {
 
     const navigate = useNavigate()
-
+   const queryClient = useQueryClient()
     const verifyForm = useForm<verifyUser>({
       resolver: zodResolver(verifySchema),
       mode: "onBlur",
@@ -39,13 +39,12 @@ function RouteComponent() {
             return API.users.verifyUser(user)
         },
         onSuccess: async () => {
-        await queryClient.invalidateQueries({
+        queryClient.removeQueries({
           queryKey: ['auth-session'],
         })
 
         await navigate({
           to: '/create-company',
-          replace: true,
         })
       },
         onError: (error) => console.error("API Error:", error),
