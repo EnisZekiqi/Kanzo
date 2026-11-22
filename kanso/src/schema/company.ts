@@ -61,3 +61,15 @@ export const createProjectSchema = z.object({
   inviteCode: z.string().min(1).max(32),
   key: z.string().min(1).max(10),
 });
+export const getMembersProject = z.array(
+  z.object({
+    companyId: z.string(),
+    userId: z.string(),
+    role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
+    status: z.enum(['ACTIVE', 'PENDING', 'REJECTED']),
+    projectName: z.string().nullable(),
+    projectKey: z.string().nullable(),
+    projectDescription: z.string().nullable(),
+    projectStatus: z.enum(['ACTIVE', 'ARCHIVED']).nullable(),
+  })
+)

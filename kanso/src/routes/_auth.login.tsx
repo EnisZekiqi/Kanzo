@@ -34,7 +34,7 @@ const navigate = useNavigate()
       await queryClient.invalidateQueries({
         queryKey: ['auth-session'],
       })
-
+      window.location.reload()
       switch (response.next) {
         case 'verify-email':
           await navigate({ to: '/verify-email' })

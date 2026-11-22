@@ -1,5 +1,5 @@
 import { request } from "./apiClient";
-import { companyMe, createCompanySchema, createProjectSchema, joinCompanySchema, projectSchema } from "@/schema/company";
+import { companyMe, createCompanySchema, createProjectSchema, getMembersProject, joinCompanySchema, projectSchema } from "@/schema/company";
 import z from "zod";
 
 export type RegisterCompany = z.infer<typeof companyMe>;
@@ -8,6 +8,7 @@ export type joinCompany = z.infer<typeof joinCompanySchema>
 export const getProjectsSchema = z.array(projectSchema)
 export type Project = z.infer<typeof projectSchema>
 export type createProject = z.infer<typeof createProjectSchema>
+export type getMemberProject = z.infer<typeof getMembersProject>
 
 export const apiClient ={
     companyMe:{
@@ -91,6 +92,22 @@ export const apiClient ={
                 credentials:'include'
             })
             return data
+        },
+        archiveProjects:async(projectId:string)=>{
+            const data = await request<unknown>('api/admin/company/projects/archive',{
+                method:'PATCH',
+                body:JSON.stringify({projectId}),
+                credentials:'include'
+            })
+            return data
+        },
+        activeProject:async(projectId:string)=>{
+            const data = await request<unknown>('api/admin/company/projects/active',{
+                method:'PATCH',
+                body:JSON.stringify({projectId}),
+                credentials:'include'
+            })
+            return data
         }
 
     },
@@ -102,6 +119,13 @@ export const apiClient ={
                 credentials:'include'
             })
             return data
+        },
+        getProjectMember:async():Promise<getMemberProject>=>{
+            const data = await request<unknown>('api/admin/company/projects/member',{
+                method:'GET',
+                credentials:'include'
+            })
+            return getMembersProject.parse(data)
         }
     }
 }
