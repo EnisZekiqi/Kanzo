@@ -49,18 +49,22 @@ export const projectSchema = z.object({
   projectId: z.string(),
   name: z.string(),
   description: z.string().nullable(),
-  projectStatus: z.enum(['ACTIVE', 'ARCHIVED']),
+  projectStatus: z.enum(['ACTIVE', 'ARCHIVED','PENDING_DELETION']),
   createdBy: z.string(),
   key: z.string(),
   inviteCode:z.string(),
+  deletionAt:z.string().nullable(),
   members: z.array(projectMemberSchema),
 })
+
 export const createProjectSchema = z.object({
   name: z.string().min(1).max(150),
   description: z.string().nullable().optional(),
   inviteCode: z.string().min(1).max(32),
   key: z.string().min(1).max(10),
 });
+export const editProjectSchema = createProjectSchema.partial();
+
 export const getMembersProject = z.array(
   z.object({
     companyId: z.string(),

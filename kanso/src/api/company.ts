@@ -1,5 +1,5 @@
 import { request } from "./apiClient";
-import { companyMe, createCompanySchema, createProjectSchema, getMembersProject, joinCompanySchema, projectSchema } from "@/schema/company";
+import { companyMe, createCompanySchema, createProjectSchema, editProjectSchema, getMembersProject, joinCompanySchema, projectSchema } from "@/schema/company";
 import z from "zod";
 
 export type RegisterCompany = z.infer<typeof companyMe>;
@@ -9,6 +9,7 @@ export const getProjectsSchema = z.array(projectSchema)
 export type Project = z.infer<typeof projectSchema>
 export type createProject = z.infer<typeof createProjectSchema>
 export type getMemberProject = z.infer<typeof getMembersProject>
+export type editProject = z.infer<typeof editProjectSchema>
 
 export const apiClient ={
     companyMe:{
@@ -106,6 +107,30 @@ export const apiClient ={
                 method:'PATCH',
                 body:JSON.stringify({projectId}),
                 credentials:'include'
+            })
+            return data
+        },
+        editProject:async(projectId:string,payload:editProject)=>{
+            const data = await request<unknown>('api/admin/company/projects/update',{
+                method:'PATCH',
+                body:JSON.stringify({projectId,payload}),
+                credentials:'include'
+            })
+            return data
+        },
+        deleteProject:async(projectId:string)=>{
+            const data = await request<unknown>('api/admin/company/projects/delete',{
+                method:'PATCH',
+                body:JSON.stringify({projectId}),
+                credentials:'include'
+            })
+            return data
+        },
+        reArchive:async(projectId:string)=>{
+            const data = await request<unknown>('api/admin/company/projects/rearchive',{
+                method:'PATCH',
+                body:JSON.stringify({projectId}),
+                credentials:'include' 
             })
             return data
         }
