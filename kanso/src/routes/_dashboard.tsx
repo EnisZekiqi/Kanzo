@@ -109,7 +109,7 @@ function RouteComponent() {
       <button onClick={logOut} className='flex items-center gap-2 px-4 py-2 text-sm font-medium text-copy-lighter hover:text-error-content cursor-pointer transition-all duration-300 hover:bg-error/70'><LogOut size={18}/>Log Out</button>
       </div>
     </aside>
-     <main className='flex-1 overflow-auto bg-background px-4 pt-16 md:pt-6 md:px-6'>
+     <main className='flex-1 min-h-0 overflow-y-auto bg-background px-4 pt-16 md:pt-6 md:px-6'>
        <Outlet />
      </main>
     </section>

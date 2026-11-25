@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { Project } from '@/api/company'
+import type { GetActiveProjects } from '@/api/tasks'
 
 type Member = Project['members'][number]
 type Modal =
@@ -8,6 +9,7 @@ type Modal =
   | { type: 'delete'; project: Project }
   | { type: 'description'; description: string }
   | { type: 'members'; members: Member[] }
+  | { type: 'tasks'; tasks: GetActiveProjects }
 
 type ModalStore = {
   modal: Modal | null

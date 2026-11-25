@@ -24,3 +24,36 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+const optionalText = z.preprocess(
+  (value) => value === '' ? undefined : value,
+  z.string().min(1).max(100).optional()
+)
+
+export const editUserSchema = z.object({
+  firstName: optionalText,
+  lastName: optionalText,
+  currentPassword: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.string().optional()
+  ),
+  newPassword: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    passwordSchema.optional()
+  ),
+}).superRefine((data, ctx) => {
+  if (data.newPassword && !data.currentPassword) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['currentPassword'],
+      message: 'Current password is required when changing password',
+    })
+  }
+
+  if (Object.values(data).every((value) => value === undefined)) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'At least one setting must be supplied',
+    })
+  }
+})
+

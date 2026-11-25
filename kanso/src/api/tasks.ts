@@ -1,0 +1,34 @@
+import { request } from "./apiClient";
+import type z from "zod";
+import type { createTaskSchema } from "@/schema/tasks";
+import { getActiveProjects,getActiveMemberProjects } from "@/schema/tasks";
+
+export type CreateTask = z.infer<typeof createTaskSchema>;
+export type GetActiveProjects = z.infer<typeof getActiveProjects>
+export type GetActiveMemberProjects = z.infer<typeof getActiveMemberProjects>
+export const apiClient ={
+    tasks:{
+         createTask:async(payload:CreateTask)=>{
+            const data = await request<unknown>('api/tasks/admin/create',{
+                method:'POST',
+                body:JSON.stringify(payload),
+                credentials:'include'
+            });
+            return data
+        },
+        getProjects:async():Promise<GetActiveProjects>=>{
+            const data = await request<unknown>('api/tasks/admin/projects/active',{
+             method:'GET',
+             credentials:'include'
+             })
+             return getActiveProjects.parse(data)
+        },
+        getProjectsMember:async():Promise<GetActiveMemberProjects>=>{
+           const data = await request<unknown>('api/tasks/member/projects/active',{
+             method:'GET',
+             credentials:'include'
+             })
+             return data as GetActiveMemberProjects
+        }
+    },
+}

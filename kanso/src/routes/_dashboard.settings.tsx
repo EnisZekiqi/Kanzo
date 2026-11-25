@@ -1,6 +1,18 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { BadgeCheck, Building2, CalendarDays, CheckCircle2, ChevronRight, Copy, LockKeyhole, Mail, ShieldCheck, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { API } from '@/api'
+import type { EditCompany, EditUser } from '@/api/settings'
+import type { RegisterUser } from '@/api/users'
+import Toast from '@/components/Toast'
+import { editCompanySchema } from '@/schema/company'
+import { editUserSchema, registerSchema } from '@/schema/users'
+import { useToast } from '@/utils/useToast'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { BadgeCheck, Building2, CalendarDays, CheckCircle2, ChevronRight, Copy, Globe2, ImageIcon, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from 'lucide-react'
+import { AnimatePresence,motion } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import type { z } from 'zod'
 
 export const Route = createFileRoute('/_dashboard/settings')({
   component: RouteComponent,
@@ -9,9 +21,16 @@ export const Route = createFileRoute('/_dashboard/settings')({
 function RouteComponent() {
 
     const { session } = Route.useRouteContext()
-    const role = session.membership.role
+    const { data: currentSession } = useQuery<typeof session>({
+      queryKey: ['auth-session'],
+      queryFn: () => API.auth.getSession() as Promise<typeof session>,
+      initialData: session,
+    })
+
+    const role = currentSession.membership.role
      const isOwner = role === 'OWNER'
-    const information = session.membership
+    const information = currentSession.membership
+    const [openSettings,setOpenSettings]=useState(false)
 
  const formatDate = (date: string | Date) =>
     new Intl.DateTimeFormat('en-US', {
@@ -251,17 +270,424 @@ function RouteComponent() {
             success={!!information.emailVerifiedAt}
           />
 
-          <SecurityItem
-            icon={<LockKeyhole className="size-4" />}
-            title="Authentication"
-            description="Manage your password and authentication settings."
-          />
+          <motion.div layout className="overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenSettings((current) => !current)}
+              aria-expanded={openSettings}
+              aria-controls="authentication-settings"
+              className="w-full rounded-lg text-left transition-colors duration-200 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+            >
+              <SecurityItem
+                icon={<LockKeyhole className="size-4" />}
+                title="Authentication"
+                description="Manage your password and authentication settings."
+              />
+            </button>
+
+            <AnimatePresence initial={false}>
+              {openSettings && (
+                <motion.div
+                  id="authentication-settings"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
+                  className="overflow-hidden"
+                >
+                  <div
+                    className={`grid w-full border-t border-border ${
+                      isOwner ? 'gap-6 grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
+                    } px-3 pb-5 sm:px-4`}
+                  >
+                    <EditUser user={information} />
+                    {isOwner && <EditCompany company={information} />}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
 
         </div>
       </div>
+      <Toast/>
     </section>
   )
 }
+
+function EditUser({
+  user,
+}: {
+  user: {
+    firstName?: string | null
+    lastName?: string | null
+  }
+}) {
+
+const EditForm = useForm<EditUser>({
+  resolver: zodResolver(editUserSchema),
+  mode: "onBlur",
+   criteriaMode: "all", 
+    defaultValues: {
+      firstName: user.firstName,
+      lastName: user.lastName,
+    },
+});
+
+useEffect(() => {
+  EditForm.reset({
+    firstName: user.firstName ?? '',
+    lastName: user.lastName ?? '',
+  })
+}, [user.firstName, user.lastName, EditForm.reset])
+
+ const {showToast}=useToast()
+const queryClient = useQueryClient()
+const navigate = useNavigate()
+const router = useRouter()
+
+ const firstName = EditForm.watch('firstName')
+  const lastName = EditForm.watch('lastName')
+  const currentPassword = EditForm.watch('currentPassword')
+  const newPassword = EditForm.watch('newPassword')
+
+  const mutationEdit =useMutation({
+    mutationFn: async (user: EditUser) => {
+      const response = await API.settings.editUser(user)
+      return response
+    },
+     onSuccess:async(_data, submittedUser)=>{
+      showToast({
+         kind:'success',
+        message:'Account updated successfully!'
+      })
+      await queryClient.invalidateQueries({
+        queryKey: ['auth-session'],
+      })
+      await router.invalidate()
+       if (submittedUser.currentPassword && submittedUser.newPassword) {
+         await API.users.logOutUser()
+         setTimeout(() => {
+          navigate({to:'/login'})
+         }, 3000);
+      }
+    },
+    onError: (error) => {
+     showToast({
+      kind: 'error',
+      message: error instanceof Error
+        ? error.message
+        : 'Unable to submit changes',
+    })
+    },
+  })
+
+
+  const namesChanged =
+    firstName !== (user.firstName ?? '') ||
+    lastName !== (user.lastName ?? '')
+  const hasCurrentPassword = Boolean(currentPassword?.trim())
+  const hasNewPassword = Boolean(newPassword?.trim())
+  const hasPasswordChange = hasCurrentPassword && hasNewPassword
+  const hasIncompletePasswordChange =
+    (hasCurrentPassword || hasNewPassword) && !hasPasswordChange
+
+  const disableButton = mutationEdit.isPending ||
+    hasIncompletePasswordChange ||
+    (!namesChanged && !hasPasswordChange)
+
+  return(
+   <form
+  onSubmit={EditForm.handleSubmit((user) => mutationEdit.mutate(user))}
+  className="mt-4 flex w-full flex-col bg-background gap-5 rounded-3xl border border-border bg-surface p-5 sm:p-6"
+>
+  <div className="flex flex-col gap-1">
+    <h3 className="text-xl font-semibold text-copy">Edit User</h3>
+    <p className="text-sm text-copy/70">
+      Update your name or password. Saved changes apply immediately, and you will need to wait{" "}
+      <span className="font-medium text-copy">1 week (7 days)</span> before changing these settings again.
+    </p>
+  </div>  
+
+  <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-firstName" className="text-sm font-medium text-copy">
+        First Name
+      </label>
+      <input
+        {...EditForm.register("firstName")}
+        id="edit-firstName"
+        placeholder="First name"
+        autoComplete="given-name"
+        type="text"
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {EditForm.formState.errors.firstName && (
+        <p className="text-xs text-error">{EditForm.formState.errors.firstName.message}</p>
+      )}
+    </div>
+
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-lastName" className="text-sm font-medium text-copy">
+        Last Name
+      </label>
+      <input
+        {...EditForm.register("lastName")}
+        id="edit-lastName"
+        placeholder="Last name"
+        autoComplete="family-name"
+        type="text"
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {EditForm.formState.errors.lastName && (
+        <p className="text-xs text-error">{EditForm.formState.errors.lastName.message}</p>
+      )}
+    </div>
+  </div>
+
+  <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-currentPassword" className="text-sm font-medium text-copy">
+        Current Password
+      </label>
+      <input
+        {...EditForm.register("currentPassword")}
+        id="edit-currentPassword"
+        placeholder="Enter current password"
+        autoComplete="current-password"
+        type="password"
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {EditForm.formState.errors.currentPassword && (
+        <p className="text-xs text-error">{EditForm.formState.errors.currentPassword.message}</p>
+      )}
+    </div>
+
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-newPassword" className="text-sm font-medium text-copy">
+        New Password
+      </label>
+      <input
+        {...EditForm.register("newPassword")}
+        id="edit-newPassword"
+        placeholder="Enter new password"
+        autoComplete="new-password"
+        type="password"
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {EditForm.formState.errors.newPassword && (
+        <p className="text-xs text-error">{EditForm.formState.errors.newPassword.message}</p>
+      )}
+    </div>
+  </div>
+
+  <div className="flex flex-col gap-2 pt-1">
+    <button
+      disabled={disableButton || mutationEdit.isPending }
+      type="submit"
+      className="inline-flex w-full items-center cursor-pointer justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-primary-content transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {mutationEdit.isPending ? (
+        <>
+          <Loader2 className="animate-spin" size={18} />
+          
+        </>
+      ) : (
+        "Edit Profile"
+      )}
+    </button>
+    <p className="text-center text-xs text-copy/60">
+      Once saved, a 1-week cooldown starts before another profile update is allowed.
+    </p>
+  </div>
+</form>
+  )
+}
+
+function EditCompany({
+  company,
+}: {
+  company: {
+    companySlug?: string | null
+    domain?: string | null
+    description?: string | null
+    logoUrl?: string | null
+  }
+}) {
+  const CompanyForm = useForm<EditCompany>({
+    resolver: zodResolver(editCompanySchema),
+    mode: 'onBlur',
+    criteriaMode: 'all',
+    defaultValues: {
+      slug: company.companySlug ?? '',
+      domain: company.domain ?? '',
+      description: company.description ?? '',
+      logoUrl: company.logoUrl ?? '',
+    },
+  })
+
+  useEffect(() => {
+    CompanyForm.reset({
+      slug: company.companySlug ?? '',
+      domain: company.domain ?? '',
+      description: company.description ?? '',
+      logoUrl: company.logoUrl ?? '',
+    })
+  }, [company.companySlug, company.domain, company.description, company.logoUrl, CompanyForm.reset])
+
+
+
+ const {showToast}=useToast()
+const queryClient = useQueryClient()
+const router = useRouter()
+
+ const mutationEdit =useMutation({
+    mutationFn: async (company: EditCompany) => {
+      const response = await API.settingsAdmin.editCompany(company)
+      return response
+    },
+     onSuccess:async()=>{
+      showToast({
+         kind:'success',
+         message:'Company updated successfully!'
+      })
+      await queryClient.invalidateQueries({
+        queryKey: ['auth-session'],
+      })
+      await router.invalidate()
+    },
+    onError: (error) => {
+     showToast({
+      kind: 'error',
+      message: error instanceof Error
+        ? error.message
+        : 'Unable to submit changes',
+    })
+    },
+  })
+  const logoUrl = CompanyForm.watch('logoUrl')
+
+  return(
+    <form
+  onSubmit={CompanyForm.handleSubmit((user) => mutationEdit.mutate(user))}
+  className="mt-4 flex w-full flex-col bg-background gap-5 rounded-3xl border border-border bg-surface p-5 sm:p-6"
+>
+  <div className="flex flex-col gap-1">
+    <h3 className="text-xl font-semibold text-copy">Edit Company</h3>
+    <p className="text-sm text-copy/70">
+      Keep your workspace identity and public company details up to date.
+    </p>
+  </div>  
+
+  <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-company-slug" className="text-sm font-medium text-copy">
+        Company slug
+      </label>
+      <input
+        {...CompanyForm.register('slug', { setValueAs: (value) => value === '' ? undefined : value })}
+        id="edit-company-slug"
+        placeholder="your-company"
+        autoComplete="off"
+        type="text"
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {CompanyForm.formState.errors.slug && (
+        <p className="text-xs text-error">{CompanyForm.formState.errors.slug.message}</p>
+      )}
+    </div>
+
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-company-domain" className="text-sm font-medium text-copy">
+        Domain
+      </label>
+      <input
+        {...CompanyForm.register('domain', { setValueAs: (value) => value === '' ? undefined : value })}
+        id="edit-company-domain"
+        placeholder="example.com"
+        autoComplete="url"
+        type="text"
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {CompanyForm.formState.errors.domain && (
+        <p className="text-xs text-error">{CompanyForm.formState.errors.domain.message}</p>
+      )}
+    </div>
+  </div>
+
+  <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-company-description" className="text-sm font-medium text-copy">
+        Description
+      </label>
+      <textarea
+        {...CompanyForm.register('description')}
+        id="edit-company-description"
+        placeholder="Write what the company does"
+        rows={3}
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {CompanyForm.formState.errors.description && (
+        <p className="text-xs text-error">{CompanyForm.formState.errors.description.message}</p>
+      )}
+    </div>
+
+    <div className="flex w-full flex-1 flex-col gap-2">
+      <label htmlFor="edit-company-logo" className="text-sm font-medium text-copy">
+        Logo URL
+      </label>
+      <input
+        {...CompanyForm.register('logoUrl', { setValueAs: (value) => value === '' ? undefined : value })}
+        id="edit-company-logo"
+        placeholder="https://example.com/logo.png"
+        autoComplete="url"
+        type="url"
+        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-copy outline-none transition placeholder:text-copy/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      {CompanyForm.formState.errors.logoUrl && (
+        <p className="text-xs text-error">{CompanyForm.formState.errors.logoUrl.message}</p>
+      )}
+    </div>
+  </div>
+
+  <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-3">
+    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
+      {logoUrl ? (
+        <img src={logoUrl} alt="Company logo preview" className="size-full object-cover" />
+      ) : (
+        <ImageIcon className="size-5 text-copy-light" />
+      )}
+    </div>
+    <div className="min-w-0">
+      <p className="flex items-center gap-1.5 text-sm font-medium text-copy">
+        <Globe2 className="size-3.5 text-copy-light" />
+        Company profile
+      </p>
+      <p className="text-xs text-copy-light">This information is shown across your workspace.</p>
+    </div>
+  </div>
+
+  <div className="flex flex-col gap-2 pt-1">
+    <button
+      disabled={mutationEdit.isPending || !CompanyForm.formState.isDirty}
+      type="submit"
+      className="inline-flex w-full items-center cursor-pointer justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-primary-content transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {mutationEdit.isPending ? (
+        <>
+          <Loader2 className="animate-spin" size={18} />
+          
+        </>
+      ) : (
+        "Edit Company"
+      )}
+    </button>
+    <p className="text-center text-xs text-copy/60">Save only becomes available when company details change.</p>
+  </div>
+</form>
+  )
+}
+
 /* Reusable information item */
 function InfoItem({
   label,

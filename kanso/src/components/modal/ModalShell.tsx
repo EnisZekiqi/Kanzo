@@ -34,7 +34,7 @@ export default function ModalShell({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`fixed left-1/2 top-1/2 z-[1001] flex max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-3xl border border-border bg-foreground p-6  sm:p-8 ${maxWidth}`}
+        className={`fixed left-1/2 top-1/2 z-[1001] flex max-h-[100vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-3xl border border-border bg-foreground p-6  sm:p-8 ${maxWidth}`}
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 16, scale: 0.98 }}

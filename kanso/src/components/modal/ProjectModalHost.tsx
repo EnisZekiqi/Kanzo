@@ -4,6 +4,7 @@ import CreateProject from "./CreateProject"
 import GetDetails from "./GetDetails"
 import EditProject from "./EditProject"
 import DeleteProject from "./DeleteProject"
+import CreateTask from "./CreateTask"
 
 export default function ProjectModalHost() {
   const modal = useModal((state) => state.modal)
@@ -42,6 +43,14 @@ export default function ProjectModalHost() {
         <GetDetails
           key="members-modal"
           details={modal.members}
+          onClose={closeModal}
+        />
+      )}
+
+      {modal?.type === 'tasks' && (
+        <CreateTask
+          key="tasks-modal"
+          tasks={modal.tasks}
           onClose={closeModal}
         />
       )}

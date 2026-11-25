@@ -77,3 +77,14 @@ export const getMembersProject = z.array(
     projectStatus: z.enum(['ACTIVE', 'ARCHIVED']).nullable(),
   })
 )
+export const editCompanySchema = z.object({
+   slug: z.string()
+    .min(1, "Slug is required")
+    .max(150, "Slug must be 150 characters or less")
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase alphanumeric with hyphens").optional(),
+  domain:z.string().max(255).optional(),
+  description:z.string().optional(),
+   logoUrl: z.string()
+    .url("Must be a valid URL")
+    .optional() 
+})
