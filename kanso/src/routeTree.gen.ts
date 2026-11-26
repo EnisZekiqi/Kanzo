@@ -21,6 +21,7 @@ import { Route as DashboardInvitationLinkRouteImport } from './routes/_dashboard
 import { Route as DashboardProjectsRouteImport } from './routes/_dashboard.projects'
 import { Route as DashboardProjectsTasksRouteImport } from './routes/_dashboard.projects-tasks'
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard.settings'
+import { Route as DashboardTeamRouteImport } from './routes/_dashboard.team'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -80,6 +81,11 @@ const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardTeamRoute = DashboardTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof DashboardProjectsRoute
   '/projects-tasks': typeof DashboardProjectsTasksRoute
   '/settings': typeof DashboardSettingsRoute
+  '/team': typeof DashboardTeamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/projects': typeof DashboardProjectsRoute
   '/projects-tasks': typeof DashboardProjectsTasksRoute
   '/settings': typeof DashboardSettingsRoute
+  '/team': typeof DashboardTeamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/_dashboard/projects': typeof DashboardProjectsRoute
   '/_dashboard/projects-tasks': typeof DashboardProjectsTasksRoute
   '/_dashboard/settings': typeof DashboardSettingsRoute
+  '/_dashboard/team': typeof DashboardTeamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/projects-tasks'
     | '/settings'
+    | '/team'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/projects-tasks'
     | '/settings'
+    | '/team'
   id:
     | '__root__'
     | '/'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/_dashboard/projects'
     | '/_dashboard/projects-tasks'
     | '/_dashboard/settings'
+    | '/_dashboard/team'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -255,6 +267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/team': {
+      id: '/_dashboard/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof DashboardTeamRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
@@ -276,6 +295,7 @@ interface DashboardRouteChildren {
   DashboardProjectsRoute: typeof DashboardProjectsRoute
   DashboardProjectsTasksRoute: typeof DashboardProjectsTasksRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardTeamRoute: typeof DashboardTeamRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
@@ -284,6 +304,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardProjectsRoute: DashboardProjectsRoute,
   DashboardProjectsTasksRoute: DashboardProjectsTasksRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardTeamRoute: DashboardTeamRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(

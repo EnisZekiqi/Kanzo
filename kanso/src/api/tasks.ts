@@ -29,6 +29,14 @@ export const apiClient ={
              credentials:'include'
              })
              return data as GetActiveMemberProjects
+        },
+        changeStatus:async(status:string,projectId:string,taskId:string)=>{
+            const data = await request<unknown>('api/tasks/member/projects/change-status',{
+             method:'PATCH',
+             body:JSON.stringify({status,projectId,taskId}),
+             credentials:'include'
+             })
+             return data
         }
     },
 }

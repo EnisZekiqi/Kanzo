@@ -53,7 +53,7 @@ function RouteComponent() {
   
 
   return (
-    <section className='flex min-h-screen bg-background'>
+    <section className='flex h-full bg-background'>
       <aside className="z-20 hidden w-56 shrink-0 flex-col border-r border-border bg-foreground md:sticky md:top-0 md:flex md:h-screen">
         <div className="flex items-center gap-3 border-b border-border px-3 py-2.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-dark p-1">
@@ -109,7 +109,7 @@ function RouteComponent() {
       <button onClick={logOut} className='flex items-center gap-2 px-4 py-2 text-sm font-medium text-copy-lighter hover:text-error-content cursor-pointer transition-all duration-300 hover:bg-error/70'><LogOut size={18}/>Log Out</button>
       </div>
     </aside>
-     <main className='flex-1 min-h-0 overflow-y-auto bg-background px-4 pt-16 md:pt-6 md:px-6'>
+     <main className='flex-1 min-h-0 scrollbar-thumb-background scrollbar-track-background overflow-y-auto bg-background px-4 pt-16 md:pt-6 md:px-6'>
        <Outlet />
      </main>
     </section>

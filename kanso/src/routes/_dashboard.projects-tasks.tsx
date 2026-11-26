@@ -1,11 +1,11 @@
 import { API } from '@/api'
 import ProjectModalHost from '@/components/modal/ProjectModalHost'
 import { useModal } from '@/utils/useModal'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { ChevronDown, Plus } from 'lucide-react'
-import { useState } from 'react'
-import { motion } from 'motion/react'
+import { Check, ChevronDown, FolderGit2, Plus, Projector, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import {
   FolderKanban,
   ListTodo,
@@ -15,8 +15,10 @@ import {
   ArrowUpRight,
   UserRound,
 } from "lucide-react";
+import { useToast } from '@/utils/useToast'
+import Toast from '@/components/Toast'
 
-type TaskStatus = "TODO" | "IN_PROGRESS" | "COMPLETED";
+type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
 type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
 
 export const Route = createFileRoute('/_dashboard/projects-tasks')({
@@ -51,9 +53,14 @@ const {data:projects,isLoading,error}=useQuery({
     queryFn:()=>API.task.getProjectsMember()
 
   })
+  const queryClient = useQueryClient()
+  const {showToast}=useToast()
  const allTasks = projects?.flatMap((project) => project.tasks ?? []) ?? [];
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
+  const [openStatus,setOpenStatus]=useState('')
+  const [chooseStatus,setChooseStatus]=useState('')
+  const [openProject,setOpenProject]=useState('')
 
   const stats = {
     total: allTasks.length,
@@ -61,9 +68,48 @@ const {data:projects,isLoading,error}=useQuery({
       (task) => task.taskStatus === "IN_PROGRESS"
     ).length,
     completed: allTasks.filter(
-      (task) => task.taskStatus === "COMPLETED"
+      (task) => task.taskStatus === "DONE"
     ).length,
   };
+  const gatherStrikes = allTasks.reduce((sum, task) => sum + task.taskPosition, 0)
+const statusPopupRef = useRef<HTMLDivElement | null>(null)
+    useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        openStatus &&
+        !statusPopupRef.current?.contains(event.target as Node)
+      ) {
+        setOpenStatus('')
+        setChooseStatus('');
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenStatus('')
+        setChooseStatus('')
+      }
+    }; 
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  async function changeStatus(projectId:string,taskId:string) {
+    await API.task.changeStatus(chooseStatus,projectId,taskId)
+    setOpenStatus('')
+    showToast({
+      kind:'success',
+      message:'Task Status changed successfully'
+    })
+    await queryClient.invalidateQueries({
+        queryKey: ['project-tasks'],
+      })
+  }
+
   if (isLoading) {
     return 'Loading...'
   }
@@ -73,7 +119,9 @@ const {data:projects,isLoading,error}=useQuery({
   
   
   return(
-    <section className='flex min-h-0 flex-col gap-8 overflow-visible pb-8'>
+    <section
+    data-lenis-prevent
+    className='flex h-full flex-col gap-8 overflow-visible pb-8 '>
         <div className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-copy">
           Tasks
@@ -83,24 +131,29 @@ const {data:projects,isLoading,error}=useQuery({
           Tasks that has been given by Owner & Admin , change the progress and notify them and see how much the project is completed 
         </p>
       </div>
-       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+       <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
 
         <StatCard
           title="Total tasks"
           value={stats.total}
-          icon={<ListTodo size={19} />}
+          icon={<ListTodo size={19} className=''/>}
         />
 
         <StatCard
           title="In progress"
           value={stats.inProgress}
-          icon={<Clock3 size={19} />}
+          icon={<Clock3 size={19} className='text-primary'/>}
         />
 
         <StatCard
           title="Completed"
           value={stats.completed}
-          icon={<CheckCircle2 size={19} />}
+          icon={<CheckCircle2 size={19} className='text-success'/>}
+        />
+        <StatCard
+          title="Strikes"
+          value={gatherStrikes}
+          icon={<X size={19} className='text-error'/>}
         />
 
       </div>
@@ -139,7 +192,7 @@ const {data:projects,isLoading,error}=useQuery({
             <option value="ALL">All statuses</option>
             <option value="TODO">To do</option>
             <option value="IN_PROGRESS">In progress</option>
-            <option value="COMPLETED">Completed</option>
+            <option value="DONE">Completed</option>
           </select>
 
         </div>
@@ -151,8 +204,9 @@ const {data:projects,isLoading,error}=useQuery({
         {projects?.map((project) => {
           return (
             <div
+            onClick={()=>setOpenProject(project.projectId)}
               key={project.projectId}
-              className="overflow-hidden rounded-2xl border border-border bg-foreground"
+              className="overflow-visible rounded-2xl border border-border bg-foreground"
             >
 
               {/* Project information */}
@@ -160,7 +214,7 @@ const {data:projects,isLoading,error}=useQuery({
 
                 <div className="flex items-start gap-3">
 
-                  <div className="rounded-xl border border-border bg-surface p-3 text-copy">
+                  <div className="rounded-xl border border-border bg-background p-3 text-copy">
                     <FolderKanban size={20} />
                   </div>
 
@@ -179,8 +233,8 @@ const {data:projects,isLoading,error}=useQuery({
                 <div className="flex items-center gap-3">
 
 
-                  <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-copy-light">
-                    Assigned project
+                  <span className="rounded-full  px-3 py-1 text-xs font-medium text-copy-light">
+                    Assigned Tasks
                   </span>
 
                 </div>
@@ -188,7 +242,17 @@ const {data:projects,isLoading,error}=useQuery({
               </div>
 
               {/* Task list */}
-              <div className="divide-y divide-border bg-background">
+              <AnimatePresence initial={false}>
+              {openProject === project.projectId && (
+              <motion.div
+                key={project.projectId}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: 'easeInOut' }}
+                style={{ overflow: 'hidden' }}
+                className="divide-y divide-border bg-background"
+              >
 
                 {(project.tasks ?? [])
                   .filter((task) => {
@@ -205,19 +269,20 @@ const {data:projects,isLoading,error}=useQuery({
                   const statusStyle = {
                     TODO: "bg-amber-500/10 text-amber-600",
                     IN_PROGRESS: "bg-blue-500/10 text-blue-500",
-                    COMPLETED: "bg-emerald-500/10 text-emerald-600",
+                    DONE: "bg-emerald-500/10 text-emerald-600",
                   }[task.taskStatus as TaskStatus] ?? "bg-surface text-copy";
 
                   const priorityStyle = {
-                    LOW: "bg-surface text-copy-light",
+                    LOW: "bg-foreground text-copy-light",
                     MEDIUM: "bg-orange-500/10 text-orange-600",
-                    HIGH: "bg-red-500/10 text-red-500",
+                    HIGH: "bg-red-500/10 text-red-400",
+                    URGENT: "bg-red-500/10 text-red-600 border-error",
                   }[task.taskPriority] ?? "bg-surface text-copy";
 
                   return (
                     <div
                       key={task.taskId ?? `${project.projectId}-${index}`}
-                      className="group flex flex-col gap-4 p-5 transition-colors hover:bg-surface/50 sm:flex-row sm:items-center sm:justify-between"
+                      className="group flex flex-col gap-4 p-5 transition-colors hover:bg-foreground/50 sm:flex-row sm:items-center sm:justify-between"
                     >
 
                       <div className="min-w-0 flex-1 space-y-2">
@@ -239,46 +304,91 @@ const {data:projects,isLoading,error}=useQuery({
                         </p>
 
                         <div className="flex items-center gap-2 pt-1">
-
-                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-surface text-xs font-semibold text-copy">
-                            {project.assignedMember.firstName[0]}
-                            {project.assignedMember.lastName[0]}
-                          </div>
-
                           <span className="text-xs font-medium text-copy">
                             {project.assignedMember.firstName}{" "}
                             {project.assignedMember.lastName}
                           </span>
 
                           <span className="text-xs text-copy-light">
-                            · Assigned to you
+                            · {task.taskDueDate}
                           </span>
 
                         </div>
 
                       </div>
 
-                      <div className="flex items-center justify-between gap-4 sm:justify-end">
+                      <div className="flex items-center relative justify-between gap-4 sm:justify-end">
 
                         <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusStyle}`}>
                           {task.taskStatus.replace("_", " ")}
                         </span>
 
                         <button
+                        
+                          onClick={() => {
+                            setOpenStatus(task.taskId)
+                            setChooseStatus(task.taskStatus)
+                          }}
                           type="button"
-                          className="rounded-lg p-2 text-copy-light transition hover:bg-surface hover:text-copy"
-                          aria-label={`View ${task.taskTitle}`}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-copy-light transition hover:bg-background hover:text-copy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copy/30"
+                          aria-label={`Change status for ${task.taskTitle}`}
+                          aria-expanded={openStatus}
                         >
-                          <ArrowUpRight size={18} />
+                          <span className="text-copy-lighter group-hover:text-copy">Change status</span>
+                          <ArrowUpRight className="transition-transform duration-200 group-hover:rotate-45" size={18} />
                         </button>
-
+                      <AnimatePresence>
+                          {openStatus === task.taskId && (
+                            <>
+                              
+                              <motion.div
+                                ref={statusPopupRef}
+                                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                                transition={{ duration: 0.18 }}
+                                className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-border bg-background p-2 shadow-xl"
+                              >
+                                <p className="px-2 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-copy-light">
+                                  Set task status for <strong className='text-primary font-medium'>{task.taskTitle}</strong>
+                                </p>
+                                {[
+                                  { value: 'TODO', label: 'To do' },
+                                  { value: 'IN_PROGRESS', label: 'In progress' },
+                                  { value: 'DONE', label: 'Completed' },
+                                ].map((status) => (
+                                  <button
+                                    key={status.value}
+                                    type="button"
+                                    onClick={() => setChooseStatus(status.value)}
+                                    className={`w-full rounded-lg px-3 ${status.value === task.taskStatus && chooseStatus === status.value ? 'bg-foreground ':''} cursor-pointer flex items-center justify-between w-full py-2 text-left text-sm transition hover:bg-foreground ${chooseStatus === status.value ? 'bg-foreground font-semibold text-copy' : 'text-copy-light'}`}
+                                  >
+                                    {status.label}
+                                    { chooseStatus === status.value ? <Check size={16}/>:''}
+                                  </button>
+                                ))}
+                                <div className="mt-2 border-t border-border pt-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => changeStatus(project.projectId,task.taskId)}
+                                    className="w-full rounded-lg bg-copy px-3 py-2 text-sm font-semibold text-background transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copy/30"
+                                  >
+                                    Save status
+                                  </button>
+                                </div>
+                              </motion.div>
+                            </>
+                          )}
+                        </AnimatePresence>
                       </div>
 
                     </div>
                   );
                 })}
 
-              </div>
+              </motion.div>
+              )}
+              </AnimatePresence>
 
             </div>
           );
@@ -288,7 +398,7 @@ const {data:projects,isLoading,error}=useQuery({
         {allTasks.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border px-6 py-16 text-center">
 
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-copy-light">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-foreground text-copy-light">
               <ListTodo size={23} />
             </div>
 
@@ -305,6 +415,7 @@ const {data:projects,isLoading,error}=useQuery({
         )}
 
       </div>
+      <Toast/>
   </section>
   )
 }
@@ -327,7 +438,7 @@ function StatCard({
           {title}
         </p>
 
-        <div className="rounded-lg bg-surface p-2 text-copy-light">
+        <div className="rounded-lg bg-background p-2 text-copy-light">
           {icon}
         </div>
 
@@ -341,6 +452,37 @@ function StatCard({
   );
 }
 
+function ProjectSummaryCard({
+  icon,
+  label,
+  count,
+  tone,
+}: {
+  icon: ReactNode
+  label: string |undefined
+  count: number | undefined
+  tone: 'completed' | 'neutral' 
+}) {
+  const toneClasses = {
+    completed: 'bg-success/10 text-success',
+    neutral: 'bg-primary/10 text-primary',
+  }
+
+  return (
+    <div className="flex items-center justify-between rounded-2xl border border-border bg-foreground px-4 py-4 shadow-sm sm:px-5">
+      <div className="flex items-center gap-3">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${toneClasses[tone]}`}>
+          {icon}
+        </div>
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-copy-lighter">{label}</p>
+          <p className="mt-0.5 text-2xl font-semibold tracking-tight text-copy">{count}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
   function newFunction() {
 const {data:projects,isLoading,error}=useQuery({
     queryKey:['project-tasks'],
@@ -348,14 +490,19 @@ const {data:projects,isLoading,error}=useQuery({
 
   })
 
-  const tasks = projects?.filter((project) => project.tasks.length > 0)
-  const taskCount = projects?.reduce(
-    (count, project) => count + project.tasks.length,
-    0,
-  )
-  const work = tasks?.map((task)=>task.tasks)
-  const inProgress = work?.filter((work:any)=>work.taskStatus === 'IN_PROGRESS')
+  type ProjectTask = NonNullable<typeof projects>[number]['tasks'][number]
+  const { work, taskCount } = projects?.reduce<{
+    work: ProjectTask[]
+    taskCount: number
+  }>((summary, project) => {
+    const projectTasks = project.tasks ?? []
+    summary.work.push(...projectTasks)
+    summary.taskCount += projectTasks.length
+    return summary
+  }, { work: [], taskCount: 0 }) ?? { work: [], taskCount: 0 }
 
+  const completed = work?.filter((task) => task.taskStatus === 'DONE')
+  
   const progressBadge ={
     TODO:{bg:'bg-primary/20',title:'text-primary'},
     IN_PROGRESS:{bg:'bg-primary',title:'text-primary-content'},
@@ -377,128 +524,176 @@ if (isLoading) {
         <p className="max-w-xl text-sm leading-relaxed text-copy-light text-balance">
           Manage your projects that has tasks here, for each member that is joined in a project ,create tasks for them to complete.
         </p>
+        <p className='text-xs text-copy-lighter font-light flex items-center gap-2'>
+          <span className='w-1 h-1 bg-primary rounded-full'></span>
+          Completed tasks are automatically removed after their due date period,check them and be cautious 
+        </p>
       </div>
-      <div className="flex items-center justify-between w-full ">
-        <div className="flex items-center gap-2">
-          <span className='text-copy-lighter bg-foreground rounded-full p-2 border border-border text-sm flex items-center gap-2'>Tasks <strong className='text-copy'>{taskCount}</strong></span>
-          <span className='text-copy-lighter bg-foreground rounded-full p-2 border border-border text-sm flex items-center gap-2'>Projects <strong className='text-copy'>{projects?.length}</strong></span>
-          <span className='text-copy-lighter bg-foreground rounded-full p-2 border border-border text-sm flex items-center gap-2'>In Progress <strong className='text-copy'>{inProgress?.length}</strong></span>
-
+      <div className="flex w-full flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-3 xl:w-auto">
+          <ProjectSummaryCard
+            label="Total tasks"
+            count={taskCount}
+            tone="neutral"
+            icon={<ListTodo size={19} />}
+          />
+          <ProjectSummaryCard
+            label="Active projects"
+            count={projects?.length}
+            tone="neutral"
+            icon={<FolderGit2 size={19} />}
+          />
+          <ProjectSummaryCard
+            label="Completed"
+            tone="completed"
+            count={completed?.length}
+            icon={<CheckCircle2 size={19} />}
+          />
         </div>
-        <button onClick={() => openModal({
-          type: 'tasks',
-          tasks: projects ?? [],
-        })}
-          className='rounded-full flex items-center gap-2 cursor-pointer bg-copy px-6 py-3 hover:bg-copy/80 text-sm font-medium text-primary-content transition-all'>
+        <button
+          type="button"
+          onClick={() => openModal({
+            type: 'tasks',
+            tasks: projects ?? [],
+          })}
+          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-copy px-5 py-3 text-sm font-semibold text-primary-content shadow-sm transition-all hover:-translate-y-0.5 hover:bg-copy/85 hover:shadow-md xl:w-auto"
+        >
           <Plus size={18} />Create Task
         </button>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-2 gap-4 justify-items-center">
-        {projects?.map((items) => (
-          <motion.div
-            key={items.projectId}
-            className={`bg-foreground flex min-h-0 w-full max-w-xl flex-col rounded-2xl border border-border p-4 space-y-4 ${openProject === items.projectId && items.tasks.length !== 0
-                ? 'h-[310px] overflow-hidden'
-                : 'h-fit'}`}
-          >
-            <button
-              type="button"
-              onClick={() => setOpenProject((current) => current === items.projectId ? '' : items.projectId)}
-              className="flex hover:bg-background/50 transition-all duration-100 w-full cursor-pointer items-start justify-between text-left"
-              aria-expanded={openProject === items.projectId}
-            >
-              <div className="flex w-full items-start justify-between">
-                <div className="min-w-0">
-                  <h3 className="truncate text-xl font-semibold text-copy">
-                    {items.projectName}
-                  </h3>
 
-                  <p className="mt-1 line-clamp-2 text-sm text-copy-lighter">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {projects?.map((items) => {
+          const completedTasks = items.tasks.filter(
+            (task) => task.taskStatus === 'DONE'
+          ).length
+
+          const progress = items.tasks.length > 0
+            ? Math.round((completedTasks / items.tasks.length) * 100)
+            : 0
+
+          return (
+            <motion.div
+              layout
+              key={items.projectId}
+              className={`flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-border bg-foreground shadow-sm transition-shadow hover:shadow-lg ${openProject === items.projectId && items.tasks.length !== 0
+                ? 'h-[340px]'
+                : 'h-fit'}`}
+            >
+              <button
+                type="button"
+                onClick={() => setOpenProject((current) => current === items.projectId ? '' : items.projectId)}
+                className="group flex w-full cursor-pointer items-start justify-between gap-4 p-5 text-left transition-colors hover:bg-background/40"
+                aria-expanded={openProject === items.projectId}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <FolderKanban size={18} className="shrink-0 text-primary" />
+                    <h3 className="truncate text-lg font-semibold text-copy">
+                      {items.projectName}
+                    </h3>
+                  </div>
+
+                  <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-copy-lighter">
                     {items.projectDescription || 'No description provided'}
                   </p>
+
+                  <div className="mt-3 flex items-center gap-2 text-xs text-copy-lighter">
+                    <span className="rounded-full bg-background px-2.5 py-1">{items.tasks.length} tasks</span>
+                    <span className="rounded-full bg-background px-2.5 py-1">{items.members.length} members</span>
+                  </div>
                 </div>
 
-                <ChevronDown
-                  className={`transition-transform text-copy ${openProject === items.projectId ? 'rotate-180' : ''}`}
-                  size={18} />
-              </div>
-            </button>
-            <div className="flex items-center gap-2 text-xs text-copy-lighter">
-              <span>{items.tasks.length} tasks</span>
-              <span>·</span>
-              <span>{items.members.length} members</span>
-            </div>
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-copy-light transition-colors group-hover:text-copy">
+                  <ChevronDown
+                    className={`transition-transform duration-200 ${openProject === items.projectId ? 'rotate-180' : ''}`}
+                    size={17}
+                  />
+                </div>
+              </button>
 
-            {openProject === items.projectId && (
-              <motion.div
-                data-lenis-prevent
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
-                className="min-h-0 w-full flex-1 scrollbar-thumb-primary-dark scrollbar-track-transparent  space-y-4 overflow-y-auto pr-1"
-              >
-                {items.tasks.length === 0 ? (
-                  <div className="w-full rounded-xl border border-dashed border-border p-6 text-center">
-                    <p className="text-sm text-copy-lighter">No tasks yet</p>
-                    <button
-                      type="button"
-                      onClick={() => openModal({ type: 'tasks', tasks: projects ?? [] })}
-                      className="mt-2 cursor-pointer text-sm font-medium text-primary hover:underline"
-                    >
-                      Create the first task
-                    </button>
+              <div className="px-5 pb-5">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-copy-light">Project progress</span>
+                    <span className="font-semibold text-copy">{progress}%</span>
                   </div>
-                ) : items.tasks.map((tasks) => {
-                  const style = progressBadge[tasks.taskStatus as keyof typeof progressBadge] ?? progressBadge.TODO
-                  const assignedMember = tasks.taskAssigned
-                    ? items.members.find(
-                      (member) => member.memberId === tasks.taskAssigned
-                    )
-                    : undefined
-                  const completedTasks = items.tasks.filter(
-                    (task) => task.taskStatus === 'DONE'
-                  ).length
+                  <div className="h-2 overflow-hidden rounded-full bg-background">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${progress}%` }}
+                      transition={{ duration: 0.5, ease: 'easeOut' }}
+                      className="h-full rounded-full bg-primary"
+                    />
+                  </div>
+                </div>
+              </div>
 
-                  const progress = items.tasks.length > 0
-                    ? Math.round((completedTasks / items.tasks.length) * 100)
-                    : 0
-                  return (
-                    <div key={tasks.taskTitle} className='bg-background border border-dashed border-primary/30 w-full p-2 rounded-xl flex flex-col items-start gap-2'>
-                      <h3 className='text-xl text-copy-light font-medium '>{tasks.taskTitle}</h3>
-                      <p className='text-copy-lighter text-sm'>{tasks.taskDescription}</p>
-                      <span className={`${style.bg} ${style.title} rounded-2xl p-1 text-xs`}>{tasks.taskStatus}</span>
-                      <span className="text-sm text-copy-lighter">
-                        {assignedMember ? (
-                          <>
-                            Assigned to:{' '}
-                            <strong className="text-copy">
-                              {assignedMember.memberFirstName}{' '}
-                              {assignedMember.memberLastName}
-                            </strong>
-                          </>
-                        ) : (
-                          'Unassigned'
-                        )}
-                      </span>
-                      <div className="w-full space-y-1">
-                        <div className="flex justify-between text-xs text-copy-lighter">
-                          <span>Progress</span>
-                          <span>{progress}%</span>
+              {openProject === items.projectId && (
+                <motion.div
+                  data-lenis-prevent
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                  className="min-h-0 w-full flex-1 space-y-3 overflow-y-auto border-t border-border p-4 scrollbar-thumb-primary-dark scrollbar-track-transparent"
+                >
+                  {items.tasks.length === 0 ? (
+                    <div className="w-full rounded-xl border border-dashed border-border bg-background/40 p-6 text-center">
+                      <p className="text-sm text-copy-lighter">No tasks yet</p>
+                      <button
+                        type="button"
+                        onClick={() => openModal({ type: 'tasks', tasks: projects ?? [] })}
+                        className="mt-2 cursor-pointer text-sm font-medium text-primary hover:underline"
+                      >
+                        Create the first task
+                      </button>
+                    </div>
+                  ) : items.tasks.map((tasks) => {
+                    const style = progressBadge[tasks.taskStatus as keyof typeof progressBadge] ?? progressBadge.TODO
+                    const assignedMember = tasks.taskAssigned
+                      ? items.members.find(
+                        (member) => member.memberId === tasks.taskAssigned
+                      )
+                      : undefined
+
+                    return (
+                      <div
+                        key={tasks.taskId ?? `${items.projectId}-${tasks.taskTitle}`}
+                        className="w-full rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary/30"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="truncate font-semibold text-copy">{tasks.taskTitle}</h3>
+                            {tasks.taskDescription && (
+                              <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-copy-lighter">{tasks.taskDescription}</p>
+                            )}
+                          </div>
+                          <span className={`${style.bg} ${style.title} shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold`}>
+                            {tasks.taskStatus.replace('_', ' ')}
+                          </span>
                         </div>
 
-                        <div className="h-1.5 overflow-hidden rounded-full bg-background">
-                          <div
-                            className="h-full rounded-full bg-primary transition-all"
-                            style={{ width: `${progress}%` }} />
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+                          <span className="text-copy-lighter">
+                            Position <strong className="ml-1 text-copy-light">{tasks.position}</strong>
+                          </span>
+                          <span className="flex items-center gap-1.5 text-copy-lighter">
+                            <UserRound size={13} />
+                            {assignedMember ? (
+                              <strong className="text-copy-light">
+                                {assignedMember.memberFirstName} {assignedMember.memberLastName}
+                              </strong>
+                            ) : 'Unassigned'}
+                          </span>
                         </div>
                       </div>
-                    </div>
-                  )
-                })}
-              </motion.div>
-            )}
-          </motion.div>
-        ))}
+                    )
+                  })}
+                </motion.div>
+              )}
+            </motion.div>
+          )
+        })}
       </div>
       <ProjectModalHost />
     </section>

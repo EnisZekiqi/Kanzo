@@ -50,10 +50,13 @@ export const getActiveMemberProjects = z.array(z.object({
     memberEmail: z.string()
   }),
   tasks:z.array(z.object({
+    taskId:z.string(),
     taskTitle:z.string(),
     taskDescription:z.string(),
     taskStatus:z.string(),
     taskPriority:z.string(),
-    taskAssigned:z.string().nullable()
+    taskAssigned:z.string().nullable(),
+    taskDueDate:z.string(),
+    taskPosition:z.number()
   }))
 }))

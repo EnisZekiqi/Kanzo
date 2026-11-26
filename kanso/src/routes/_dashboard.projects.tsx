@@ -82,7 +82,7 @@ const openModal = useModal((state) => state.openModal)
     </p>
   </div>
     </section>
-    : !isOwner ? <EnterProject/> : <OwnerProjects projects={projects}/> 
+    : !canManageProjects ? <EnterProject/> : <OwnerProjects projects={projects} owner={isOwner}/> 
     }
     <ProjectModalHost />
     <Toast/>
@@ -93,7 +93,7 @@ function EnterProject() {
 
     const [link,setLink]=useState('')
     const [createProject,setCreateProject]=useState(false)
-
+    const {showToast}=useToast()
     const {data:memberProjects,isLoading,error}=useQuery({
       queryKey:['members-project'],
       queryFn:()=>API.companyMember.getProjectMember()
@@ -102,6 +102,11 @@ function EnterProject() {
     async function joinProject(event: FormEvent<HTMLFormElement>) {
       event.preventDefault()
         await API.companyMember.joinProject(link)
+      showToast({
+        kind:'success',
+        message:'You joined a project successfully'
+      })
+        setCreateProject(false)
     }
 
     if (isLoading) {
@@ -130,7 +135,8 @@ function EnterProject() {
             </div>
             <button onClick={()=>setCreateProject(true)} className='rounded-full flex items-center gap-2 cursor-pointer bg-copy px-6 py-3 hover:bg-copy/80 text-sm font-medium text-primary-content transition-all'><Plus size={18}/> Join a Project</button>
             </div>
-             {memberProjects?.map((project) => (
+             <div className={`grid ${memberProjects?.length > 1 ?'grid-cols-2':'grid-cols-1'} grid-cols-2 w-full gap-8`}>
+              {memberProjects?.map((project) => (
             <article
               key={project.projectKey}
               className='group w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-foreground shadow-sm transition-all duration-200  hover:shadow-md'
@@ -168,6 +174,7 @@ function EnterProject() {
               </div>
             </article>
           ))}
+             </div>
            </motion.div>
            :
            <motion.div
@@ -249,7 +256,7 @@ function ProjectSummaryCard({
   )
 }
 
-function OwnerProjects({projects}: { projects: Project[] }) {
+function OwnerProjects({projects,owner}: { projects: Project[],owner:string }) {
 
     const [copiedProjectId,setCopiedProjectId]=useState<string | null>(null)
     const queryClient = useQueryClient()
@@ -380,10 +387,10 @@ async function reArchive(projectId:string) {
             <th scope="col" className="px-5 py-4 font-medium">
             Project Members
             </th>
-            <th scope="col" className="px-5 py-4 font-medium">
+            <th scope="col" className={`${owner ?' ':'hidden'} px-5 py-4 font-medium`}>
             Edit 
             </th>
-            <th scope="col" className="px-5 py-4 font-medium">
+            <th scope="col" className={`${owner ?' ':'hidden'} px-5 py-4 font-medium`}>
             Archive
             </th>
           </tr>
@@ -451,10 +458,10 @@ async function reArchive(projectId:string) {
                   type: 'edit',
                   project,
                 })
-              } className='px-5 py-4 font-medium '>
+              } className={`${owner ?' ':'hidden'} px-5 py-4 font-medium `}>
               <Edit size={18} className=' text-copy-lighter hover:text-copy transition-all'/>
             </td>
-             <td onClick={()=>archiveProject(project.projectId)} className='cursor-pointer px-5 py-4 font-medium  '>
+             <td onClick={()=>archiveProject(project.projectId)} className={`${owner ?' ':'hidden'} cursor-pointer px-5 py-4 font-medium  `}>
               <Archive size={18} className='text-copy-lighter hover:text-copy transition-all'/>
             </td>
           </tr>
@@ -516,10 +523,10 @@ async function reArchive(projectId:string) {
             Project Members
             </th>
           
-            <th scope="col" className="px-5 py-4 font-medium">
+            <th scope="col" className={`${owner ?' ':'hidden'} px-5 py-4 font-medium`}>
             Active 
             </th>
-            <th scope="col" className="px-5 py-4 font-medium">
+            <th scope="col" className={`${owner ?' ':'hidden'} px-5 py-4 font-medium`}>
             Delete 
             </th>
           </tr>
@@ -581,14 +588,14 @@ async function reArchive(projectId:string) {
               {project.members.length} <p className='text-copy-lighter'>Members</p>
             
             </td>
-             <td onClick={()=>activeProject(project.projectId)} className='cursor-pointer px-5 py-4 font-medium  '>
+             <td onClick={()=>activeProject(project.projectId)} className={`${owner ?' ':'hidden'} cursor-pointer px-5 py-4 font-medium  `}>
               <ArchiveArrowUp  size={18} className='text-copy-lighter hover:text-success transition-all'/>
             </td>
             <td onClick={()=> openModal({
               type: 'delete',
               project,
             })} 
-            className='cursor-pointer px-5 py-4 font-medium  '>
+            className={`${owner ?' ':'hidden'}  cursor-pointer px-5 py-4 font-medium  `}>
               <Trash size={18} className='text-copy-lighter hover:text-error transition-all'/>
             </td>
           </tr>
@@ -651,7 +658,7 @@ async function reArchive(projectId:string) {
             <th scope="col" className="px-5 py-4 font-medium">
             Project Members
             </th>
-            <th scope="col" className="px-5 py-4 font-medium">
+            <th scope="col" className={`${owner ?' ':'hidden'} px-5 py-4 font-medium`}>
             Re-Archive
             </th>
           </tr>
@@ -710,7 +717,7 @@ async function reArchive(projectId:string) {
             
             </td>
             
-             <td onClick={()=>reArchive(project.projectId)} className='cursor-pointer px-5 py-4 font-medium  '>
+             <td onClick={()=>reArchive(project.projectId)} className={`${owner ?' ':'hidden'} cursor-pointer px-5 py-4 font-medium  `}>
               <RefreshCw  size={18} className='text-copy-lighter hover:text-copy transition-all'/>
             </td>
           </tr>
