@@ -1,10 +1,15 @@
 import { API } from '@/api'
 import { useQuery } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
-import { Check, Crown, Dot, Ellipsis } from 'lucide-react'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { ArrowLeft, ArrowRight, Check, Crown, Dot, Ellipsis, Search } from 'lucide-react'
 import { useState } from 'react'
-
+import { motion } from 'motion/react'
 export const Route = createFileRoute('/_dashboard/team')({
+  validateSearch: (search: Record<string, unknown>) => ({
+    search_query: typeof search.search_query === 'string'
+      ? search.search_query
+      : '',
+  }),
   component: RouteComponent,
 })
 
@@ -14,18 +19,36 @@ function RouteComponent() {
 
   const menageRoles = role === 'OWNER' 
   const isMember = role === 'MEMBER'
+  const { search_query } = Route.useSearch()
+const navigate = useNavigate({ from: Route.fullPath })
+
   const [open,setOpen]=useState('')
   const [roleOverrides, setRoleOverrides] = useState<Record<string, 'MEMBER' | 'ADMIN'>>('')
   const [roleDrafts, setRoleDrafts] = useState<Record<string, 'MEMBER' | 'ADMIN'>>({})
+  const [activePage,setActivePage]=useState(1)
+  const [search,setSearch]=useState(search_query)
+ 
 
-  const {data:team,isLoading,error}=useQuery({
-    queryKey:['team-members'],
-    queryFn:()=>API.team.getTeam()
+  const {data,isLoading,error}=useQuery({
+    queryKey:['team-members',activePage,search_query],
+    queryFn: () => API.team.getTeam({ page: activePage, limit: 10, search: search_query })
   })
 
   async function changeRoles(memberId: string, nextRole: 'MEMBER' | 'ADMIN') {
     await API.team.changeRole(memberId, nextRole)
   }
+  
+function searchTeam() {
+  navigate({
+    search: (previous) => ({
+      ...previous,
+      search_query: search,
+    }),
+  })
+}
+
+  const team = data?.team
+  const pagination = data?.pagination
 
   if (isLoading) {
     return 'Loading...'
@@ -35,7 +58,11 @@ function RouteComponent() {
   }
 
   return (
-    <section className='flex h-full flex-col gap-8 overflow-y-auto pb-8'>
+    <motion.section
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    className='flex h-full flex-col gap-8 overflow-y-auto pb-8'>
       <div className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-copy">
           Team
@@ -50,8 +77,15 @@ function RouteComponent() {
         </p> 
       }
       </div>
-      <p className='text-copy-lighter text-sm'>Total Members : <strong className='text-copy'>{team?.length}</strong></p>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="flex items-center justify-between w-full">
+        <p className='text-copy-lighter text-sm'>Total Members : <strong className='text-copy'>{team?.length}</strong></p>
+      <div className="flex items-center gap-2">
+        <input type="text" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder='Search members' className='w-full bg-transparent py-2.5 px-3 text-sm rounded-2xl text-copy border border-border outline-none placeholder:text-copy-light sm:w-60' />
+        <button onClick={searchTeam} className='flex items-center gap-1 bg-copy rounded-full text-background px-3 py-2.5 text-sm font-medium'><Search/>Search</button>
+      </div>
+      </div>
+      <div className="flex flex-col items-center justify-center gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
         {team?.map((members) => {
           const memberRole = roleOverrides[members.memberId] ?? members.role
           const selectedRole = roleDrafts[members.memberId] ?? memberRole
@@ -100,7 +134,11 @@ function RouteComponent() {
               )}
             </div>
             {open === members.memberId &&
-            <div className="absolute bottom-0 right-0 z-10 flex min-w-48 origin-bottom-right animate-in fade-in zoom-in-95 flex-col gap-2 rounded-2xl border border-border bg-background p-4 shadow-lg duration-150">
+            <motion.div 
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-0 right-0 z-10 flex min-w-48 origin-bottom-right animate-in fade-in zoom-in-95 flex-col gap-2 rounded-2xl border border-border bg-background p-4 shadow-lg duration-150">
               <p className="text-xs font-semibold uppercase tracking-wider text-copy-lighter">Change role</p>
               {(['MEMBER', 'ADMIN'] as const).map((nextRole) => (
                 <button
@@ -130,12 +168,23 @@ function RouteComponent() {
               >
                 Save
               </button>
-            </div>
+            </motion.div>
             }
           </div>
           )
         })}
       </div>
-    </section>
+      <div className="flex items-center w-full justify-between">
+        <div className="space-y-2">
+          <p className="text-xs text-copy-lighter font-light">Current page : <strong className='text-copy'>{pagination?.page}</strong></p>
+          <p className="text-xs text-copy-lighter font-light">Total Pages: <strong className='text-copy'>{pagination?.totalPages}</strong></p>
+        </div>
+        <div className="flex items-center gap-4">
+          <button disabled={activePage === 1} onClick={()=>setActivePage(activePage - 1)} className="disabled:opacity-40 text-copy bg-foreground rounded-2xl border border-border cursor-pointer hover:bg-foreground/70 transition-all duration-300 p-2"><ArrowLeft size={20}/></button>
+      <button disabled={activePage === pagination?.totalPages} onClick={()=>setActivePage(activePage + 1)} className="disabled:opacity-40 text-copy bg-foreground rounded-2xl border border-border cursor-pointer hover:bg-foreground/70 transition-all duration-300 p-2"><ArrowRight size={20}/></button>
+        </div>
+      </div>
+      </div>
+    </motion.section>
   )
 }

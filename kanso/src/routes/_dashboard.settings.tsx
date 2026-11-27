@@ -45,7 +45,11 @@ function RouteComponent() {
 
 
   return (
-      <section className="flex h-full flex-col gap-8 overflow-y-auto pb-8">
+      <motion.section
+      initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="flex h-full flex-col gap-8 overflow-y-auto pb-8">
 
       {/* Header */}
       <div className="space-y-2">
@@ -311,7 +315,7 @@ function RouteComponent() {
         </div>
       </div>
       <Toast/>
-    </section>
+    </motion.section>
   )
 }
 

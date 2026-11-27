@@ -21,6 +21,7 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
     "react-tooltip": "^6.0.13",
+    "recharts": "^3.11.2",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"

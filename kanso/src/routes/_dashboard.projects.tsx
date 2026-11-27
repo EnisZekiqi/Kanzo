@@ -45,7 +45,7 @@ const openModal = useModal((state) => state.openModal)
   }
 
   return (
-    <section className='space-y-6 overflow-hidden h-full'>
+    <section className='flex h-full flex-col gap-8 overflow-hidden pb-8'>
      <div className="space-y-1.5">
     <h1 className="text-4xl font-semibold tracking-tight text-copy">
       Projects
@@ -123,10 +123,9 @@ function EnterProject() {
            {memberProjects?.length > 0 && createProject !== true ? 
            <motion.div
            key="member-projects"
-           initial={{ opacity: 0, y: 16, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 16, scale: 0.98 }}
-          transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
            className="flex flex-col items-center gap-4 w-full">
             <div className="flex items-center justify-between w-full">
               <div className={`flex items-center text-sm gap-2 max-w-md`}>
@@ -336,7 +335,11 @@ async function reArchive(projectId:string) {
       })
 }
     return(
-        <section className='flex w-full flex-col items-stretch gap-10 sm:gap-14'>
+        <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className='flex w-full flex-col items-stretch gap-10 sm:gap-14'>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <ProjectSummaryCard icon={<Activity size={18} />} label="Active projects" count={activeProjects.length} tone="success" />
           <ProjectSummaryCard icon={<Archive size={18} />} label="Archived projects" count={archivedProjects.length} tone="neutral" />
@@ -735,7 +738,7 @@ async function reArchive(projectId:string) {
     <Tooltip id="members-length"/>
     <Tooltip id="description"/>
     <Tooltip id="invite-link"/>
-        </section>
+        </motion.section>
     )
 }
 

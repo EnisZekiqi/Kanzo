@@ -119,8 +119,11 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
   
   
   return(
-    <section
+    <motion.section
     data-lenis-prevent
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     className='flex h-full flex-col gap-8 overflow-visible pb-8 '>
         <div className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-copy">
@@ -131,7 +134,7 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
           Tasks that has been given by Owner & Admin , change the progress and notify them and see how much the project is completed 
         </p>
       </div>
-       <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
 
         <StatCard
           title="Total tasks"
@@ -347,7 +350,7 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -6, scale: 0.98 }}
                                 transition={{ duration: 0.18 }}
-                                className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-border bg-background p-2 shadow-xl"
+                                className="absolute right-0 top-full z-[1000] mt-2 w-48 rounded-xl border border-border bg-background p-2 shadow-xl"
                               >
                                 <p className="px-2 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-copy-light">
                                   Set task status for <strong className='text-primary font-medium'>{task.taskTitle}</strong>
@@ -416,7 +419,7 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
 
       </div>
       <Toast/>
-  </section>
+  </motion.section>
   )
 }
 
@@ -515,7 +518,11 @@ if (isLoading) {
     return 'ERROR...'
   }
 
-    return <section className='flex min-h-0 flex-col gap-8 overflow-visible pb-8'>
+    return <motion.section
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    className='flex min-h-0 flex-col gap-8 overflow-visible pb-8'>
       <div className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-copy">
           Tasks
@@ -556,7 +563,7 @@ if (isLoading) {
             type: 'tasks',
             tasks: projects ?? [],
           })}
-          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-copy px-5 py-3 text-sm font-semibold text-primary-content shadow-sm transition-all hover:-translate-y-0.5 hover:bg-copy/85 hover:shadow-md xl:w-auto"
+          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-copy px-5 py-3 text-sm font-semibold text-primary-content shadow-sm transition-all hover:bg-copy/85 hover:shadow-md xl:w-auto"
         >
           <Plus size={18} />Create Task
         </button>
@@ -696,6 +703,6 @@ if (isLoading) {
         })}
       </div>
       <ProjectModalHost />
-    </section>
+    </motion.section>
   }
 }

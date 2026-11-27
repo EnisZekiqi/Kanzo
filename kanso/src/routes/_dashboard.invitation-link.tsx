@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { CalendarClock, Check, Copy, X } from 'lucide-react'
 import { useState, type MouseEvent } from 'react'
-
+import { motion } from 'motion/react'
 export const Route = createFileRoute('/_dashboard/invitation-link')({
   component: RouteComponent,
 })
@@ -62,7 +62,11 @@ function RouteComponent() {
     }
 
   return (
-    <section className="space-y-6 h-full overflow-y-hidden">
+    <motion.section
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    className="space-y-6 h-full overflow-y-hidden">
   <div className="space-y-1.5">
     <h1 className="text-4xl font-semibold tracking-tight text-copy">
       Invitation Link
@@ -182,6 +186,6 @@ function RouteComponent() {
   </div>
   </div>
   <Toast/>
-</section>
+</motion.section>
   )
 }
