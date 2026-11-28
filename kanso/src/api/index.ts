@@ -3,6 +3,7 @@ import { apiClient as apiCompany} from "./company";
 import {apiClient as apiSettings} from "./settings"
 import {apiClient as apiTasks} from './tasks'
 import {apiClient as apiTeam} from './team'
+import {apiClient as apiNotification} from './notifications'
 
 export const API = {
     users:apiUsers.users,
@@ -12,5 +13,6 @@ export const API = {
     settings:apiSettings.user,
     settingsAdmin:apiSettings.admin,
     task:apiTasks.tasks,
-    team:apiTeam.team
+    team:apiTeam.team,
+    notification:apiNotification.notifications,
 }

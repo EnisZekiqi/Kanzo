@@ -45,7 +45,7 @@ const openModal = useModal((state) => state.openModal)
   }
 
   return (
-    <section className='flex h-full flex-col gap-8 overflow-hidden pb-8'>
+    <section className='flex h-full flex-col gap-8 overflow-hidden pb-24 md:pb-8'>
      <div className="space-y-1.5">
     <h1 className="text-4xl font-semibold tracking-tight text-copy">
       Projects

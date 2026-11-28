@@ -302,7 +302,7 @@ function RouteComponent() {
                   <div
                     className={`grid w-full border-t border-border ${
                       isOwner ? 'gap-6 grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
-                    } px-3 pb-5 sm:px-4`}
+                    } px-0 pb-5 sm:px-4`}
                   >
                     <EditUser user={information} />
                     {isOwner && <EditCompany company={information} />}
@@ -403,7 +403,7 @@ const router = useRouter()
   return(
    <form
   onSubmit={EditForm.handleSubmit((user) => mutationEdit.mutate(user))}
-  className="mt-4 flex w-full flex-col bg-background gap-5 rounded-3xl border border-border bg-surface p-5 sm:p-6"
+  className="mt-4 flex w-full flex-col bg-background gap-5 rounded-3xl border border-border bg-surface p-4 sm:p-6"
 >
   <div className="flex flex-col gap-1">
     <h3 className="text-xl font-semibold text-copy">Edit User</h3>

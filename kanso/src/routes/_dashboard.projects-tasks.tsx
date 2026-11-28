@@ -124,7 +124,7 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    className='flex h-full flex-col gap-8 overflow-visible pb-8 '>
+    className='flex h-full flex-col gap-8 overflow-visible pb-24 md:pb-8 '>
         <div className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-copy">
           Tasks
@@ -478,7 +478,7 @@ function ProjectSummaryCard({
           {icon}
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-copy-lighter">{label}</p>
+          <p className="text-[10px] md:text-xs font-medium uppercase tracking-wider text-copy-lighter">{label}</p>
           <p className="mt-0.5 text-2xl font-semibold tracking-tight text-copy">{count}</p>
         </div>
       </div>
@@ -522,7 +522,7 @@ if (isLoading) {
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    className='flex min-h-0 flex-col gap-8 overflow-visible pb-8'>
+    className='flex min-h-0 flex-col gap-8 overflow-visible pb-24 md:pb-8'>
       <div className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-copy">
           Tasks

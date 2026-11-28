@@ -1,5 +1,5 @@
 import { request } from "./apiClient";
-import { companyMe, createCompanySchema, createProjectSchema, editProjectSchema, getMembersProject, joinCompanySchema, projectSchema } from "@/schema/company";
+import { companyMe, createCompanySchema, createProjectSchema, editProjectSchema, getMembersProject, joinCompanySchema, linkSchema, projectSchema } from "@/schema/company";
 import z from "zod";
 
 export type RegisterCompany = z.infer<typeof companyMe>;
@@ -10,7 +10,7 @@ export type Project = z.infer<typeof projectSchema>
 export type createProject = z.infer<typeof createProjectSchema>
 export type getMemberProject = z.infer<typeof getMembersProject>
 export type editProject = z.infer<typeof editProjectSchema>
-
+export type InvitationLink = z.infer<typeof linkSchema>
 export const apiClient ={
     companyMe:{
         getDetails:async():Promise<RegisterCompany>=>{
@@ -30,12 +30,12 @@ export const apiClient ={
             })
             return data
         },
-        getLink:async()=>{
+        getLink:async():Promise<InvitationLink>=>{
             const data = await request<unknown>('api/admin/invitation-link',{
                 method:"GET",
                 credentials:'include'
             })
-            return data
+            return linkSchema.parse(data)
         },
         joinCompany:async(payload:joinCompany)=>{
             const data = await request<unknown>('api/company/me/join-company',{

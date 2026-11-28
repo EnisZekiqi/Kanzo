@@ -88,3 +88,17 @@ export const editCompanySchema = z.object({
     .url("Must be a valid URL")
     .optional() 
 })
+const pendingMembers = z.object({
+  userId:z.uuid(),
+  status: z.enum(['ACTIVE', 'PENDING', 'REJECTED']),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
+  lastName:z.string().nullable(),
+  firstName:z.string().nullable(),
+  email:z.string().nullable(),
+  emailVerifiedAt:z.string()
+})
+export const linkSchema = z.object({
+  pendingMembers:z.array(pendingMembers),
+  invitationLink:z.string(),
+  expiresAt:z.string()
+})

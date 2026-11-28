@@ -62,7 +62,7 @@ function searchTeam() {
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    className='flex h-full flex-col gap-8 overflow-y-auto pb-8'>
+    className='flex h-full flex-col gap-8 overflow-y-auto pb-24 md:pb-8'>
       <div className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-copy">
           Team
@@ -77,11 +77,11 @@ function searchTeam() {
         </p> 
       }
       </div>
-      <div className="flex items-center justify-between w-full">
-        <p className='text-copy-lighter text-sm'>Total Members : <strong className='text-copy'>{team?.length}</strong></p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-col md:flex-row items-start md:items-center  gap-4 md:gap-0 justify-between w-full">
+        <p className='text-copy-lighter text-sm text-start '>Total Members : <strong className='text-copy'>{team?.length}</strong></p>
+      <div className="flex flex-col md:flex-row items-center gap-4 md:gap-2 w-full md:w-fit">
         <input type="text" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder='Search members' className='w-full bg-transparent py-2.5 px-3 text-sm rounded-2xl text-copy border border-border outline-none placeholder:text-copy-light sm:w-60' />
-        <button onClick={searchTeam} className='flex items-center gap-1 bg-copy rounded-full text-background px-3 py-2.5 text-sm font-medium'><Search/>Search</button>
+        <button onClick={searchTeam} className='flex items-center gap-1 bg-copy rounded-full w-full md:w-fit text-background px-3 py-2.5 text-sm font-medium'><Search/>Search</button>
       </div>
       </div>
       <div className="flex flex-col items-center justify-center gap-8">

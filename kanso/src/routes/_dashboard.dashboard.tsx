@@ -84,7 +84,11 @@ function MemberDashboard() {
   }))
 
   return(
-    <section className='flex flex-col items-start gap-8'>
+    <motion.section
+     initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    className='flex flex-col items-start gap-8'>
       <div className="w-full rounded-3xl border border-border bg-foreground p-6 shadow-sm">
         <div className="mb-6">
           <h2 className="text-lg font-semibold text-copy">Your task overview</h2>
@@ -269,7 +273,7 @@ function MemberDashboard() {
           </div>
         )}
       </div>
-    </section>
+    </motion.section>
   )
 }
 function AdminDashboard() {
@@ -308,7 +312,11 @@ function AdminDashboard() {
   }
 
   return(
-    <section className="flex w-full flex-col gap-8">
+    <motion.section 
+     initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    className="flex w-full flex-col gap-8">
       <div className="rounded-3xl border border-border bg-foreground p-6 shadow-sm">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
@@ -350,7 +358,7 @@ function AdminDashboard() {
           </div>
 
           <div className="space-y-3">
-            {admin?.attention.length ? admin.attention.map((item) => (
+            {admin?.attention.length ? admin.attention.slice(0,5).map((item) => (
               <div key={`${item.companyId}-${item.tasksTitle}`} className="flex items-center justify-between gap-4 rounded-2xl bg-background p-4">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-copy">{item.tasksTitle}</p>
@@ -379,7 +387,7 @@ function AdminDashboard() {
           </div>
 
           <div className="space-y-3">
-            {admin?.activity.length ? admin.activity.map((item) => (
+            {admin?.activity.length ? admin.activity.slice(0,5).map((item) => (
               <div key={`${item.taskId}-${item.taskUpdatedAt}`} className="flex items-start justify-between gap-4 rounded-2xl bg-background p-4">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-copy">{item.taskTitle}</p>
@@ -398,6 +406,6 @@ function AdminDashboard() {
           </div>
         </div>
       </div>
-    </section>
+    </motion.section>
   )
 }

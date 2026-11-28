@@ -19,10 +19,12 @@ function RouteComponent() {
     })
 
     const handleCopy = (event: MouseEvent) => {
-    
     event.stopPropagation();
+      const invitationLink = data?.invitationLink;
+      if (!invitationLink) return;
+
     setCopy(true);
-    navigator.clipboard.writeText(data?.invitationLink);
+      navigator.clipboard.writeText(invitationLink);
     setTimeout(() => {
       setCopy(false);
     }, 3000);
@@ -66,7 +68,7 @@ function RouteComponent() {
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    className="space-y-6 h-full overflow-y-hidden">
+    className="flex h-full flex-col gap-8 overflow-hidden pb-24 md:pb-8">
   <div className="space-y-1.5">
     <h1 className="text-4xl font-semibold tracking-tight text-copy">
       Invitation Link
@@ -80,7 +82,7 @@ function RouteComponent() {
   </div>
 
   <div className="flex flex-col items-center mt-8 justify-between h-[500px] w-full ">
-    {members.length === 0 ?
+    {members?.length === 0 ?
 
      <div className="max-w-xl w-full flex flex-col items-center justify-center rounded-2xl border border-border bg-foreground px-6 py-10 text-center">
     <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary ring-8 ring-primary/5">
@@ -127,7 +129,7 @@ function RouteComponent() {
           </tr>
       </thead>
       <tbody className='divide-y divide-border'>
-        {members.map((member:any)=>(
+        {members?.map((member:any)=>(
           <tr key={member.id} className='transition hover:bg-background/60'>
             <td className='px-5 py-4 font-medium text-copy'>
               {member.firstName}
@@ -181,7 +183,9 @@ function RouteComponent() {
 
     <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
       <span className="text-copy-lighter">Expires At</span>
-      <span className="font-medium text-copy">{new Date(data?.expiresAt).toLocaleString()}</span>
+      <span className="font-medium text-copy">
+        {data?.expiresAt ? new Date(data.expiresAt).toLocaleString() : '—'}
+      </span>
     </div>
   </div>
   </div>
