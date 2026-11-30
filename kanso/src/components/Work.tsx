@@ -32,7 +32,7 @@ const Work = () => {
         target: workRef,
     });
     const height = useTransform(scrollYProgress, [0,1], ["0px", "150px"]);
-  const width = useTransform(scrollYProgress, [0,1], ["0px", "350px"]);
+  const width = useTransform(scrollYProgress, [0,1], ["0px", "320px"]);
     const [activeIndex, setActiveIndex] = useState(0);
       useMotionValueEvent(scrollYProgress, "change", (latest) => {
         const nextIndex = Math.min(
@@ -73,7 +73,7 @@ const Work = () => {
         
         {/* Left Side: Step list & progress indicator */}
         <div className="flex flex-col md:flex-row items-start gap-6">
-          <div className="relative w-[350px] h-0.5 md:h-38 md:w-0.5 bg-border">
+          <div className="relative w-[320px] sm:w-[350px] h-0.5 md:h-38 md:w-0.5 bg-border">
             <motion.div
               style={{ height }}
               className="hidden md:block absolute left-0 top-0 w-0.5 origin-top bg-primary"
@@ -94,8 +94,8 @@ const Work = () => {
                     : "text-copy-lighter hover:text-copy"
                 }`}
               >
-                <span className="text-sm">{item.id}</span>
-                <span className="text-sm md:text-base">{item.title}</span>
+                <span className="text-xs sm:text-sm">{item.id}</span>
+                <span className="text-xs sm:text-sm md:text-base">{item.title}</span>
               </div>
             ))}
           </div>

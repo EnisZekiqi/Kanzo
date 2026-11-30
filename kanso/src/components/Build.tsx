@@ -12,7 +12,7 @@ const Build = () => {
 
   return (
     <LayoutComponents>
-      <section ref={buildRef} className="relative  mx-auto">
+      <section ref={buildRef} className="relative  mx-auto py-20">
          <div className="absolute inset-0">
           <DarkVeil
           color="#21d2ed"
@@ -57,10 +57,7 @@ const Build = () => {
             <h1 className="text-3xl md:text-7xl font-base text-copy tracking-tight">
               The work doesn't stop. Neither does Knazo.
             </h1>
-            <p className="max-w-xl border border-copy/10 rounded-2xl bg-background/45 md:bg-background/55 px-4 py-3 text-sm md:text-base leading-relaxed text-copy-lighter">
-                We turn complex workflows into simple systems that help teams move with clarity.
-                </p>
-
+        
                 <Link to="/login" className="mt-4 cursor-pointer rounded-full bg-copy px-6 py-3 text-sm font-medium text-primary-content transition-transform hover:scale-105">
                 Start a project
                 </Link>

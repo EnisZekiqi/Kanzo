@@ -59,8 +59,8 @@ const openModal = useModal((state) => state.openModal)
     <p className='max-w-xl text-sm leading-relaxed text-copy-light text-balance'>Check in which projects you are in , if you are not in one , join by asking the Admin for the invitation link</p>  
   }
   </div>
-  <div className="flex items-center justify-between w-full">
-    <div className="opacity-0"></div>
+  <div className={`flex ${!isOwner && 'hidden md:block'} items-center justify-between w-full`}>
+    <div className="opacity-0 "></div>
    {isOwner && 
     <button onClick={() => openModal({ type: 'create' })} className='rounded-full flex items-center gap-2 cursor-pointer bg-copy px-6 py-3 hover:bg-copy/80 text-sm font-medium text-primary-content transition-all'>
         <Plus size={18}/>Create Project
@@ -118,7 +118,7 @@ function EnterProject() {
     }
 
     return(
-        <section className='flex items-center justify-center py-8'>
+        <section className='flex items-center justify-center'>
            <AnimatePresence mode="wait">
            {memberProjects?.length > 0 && createProject !== true ? 
            <motion.div
@@ -127,14 +127,14 @@ function EnterProject() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
            className="flex flex-col items-center gap-4 w-full">
-            <div className="flex items-center justify-between w-full">
+            <div className="flex flex-col md:flex-row gap-4 md:gap-0 items-start md:items-center justify-between w-full">
               <div className={`flex items-center text-sm gap-2 max-w-md`}>
               <p className='text-copy-lighter '>Active Projects </p>
               <span className='text-success'>{memberProjects?.length}</span>
             </div>
-            <button onClick={()=>setCreateProject(true)} className='rounded-full flex items-center gap-2 cursor-pointer bg-copy px-6 py-3 hover:bg-copy/80 text-sm font-medium text-primary-content transition-all'><Plus size={18}/> Join a Project</button>
+            <button onClick={()=>setCreateProject(true)} className='rounded-full w-full md:w-fit text-center justify-center flex items-center gap-2 cursor-pointer bg-copy px-6 py-3 hover:bg-copy/80 text-sm font-medium text-primary-content transition-all'><Plus size={18}/> Join a Project</button>
             </div>
-             <div className={`grid ${memberProjects?.length > 1 ?'grid-cols-2':'grid-cols-1'} grid-cols-2 w-full gap-8`}>
+             <div className={`grid ${memberProjects?.length > 1 ?'grid-cols-1 md:grid-cols-2':'grid-cols-1'} grid-cols-1 md:grid-cols-2 w-full gap-8`}>
               {memberProjects?.map((project) => (
             <article
               key={project.projectKey}

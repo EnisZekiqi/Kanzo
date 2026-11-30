@@ -14,8 +14,25 @@ export class ApiError extends Error {
     this.data = data
   }
 }
+const REFRESH_PATH = "/api/auth/users/refresh";
+
 function apiUrl(path: string) {
   return `${BASE_URL}/${path.replace(/^\/+/, "")}`;
+}
+async function refreshSession(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = fetch(apiUrl(REFRESH_PATH), {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+
+  return refreshInFlight;
 }
 
 let refreshInFlight: Promise<boolean> | null = null;
@@ -48,7 +65,7 @@ export async function request<T>(
     'Content-Type': 'application/json',
     ...options.headers,
   }
-
+const cleanPath = `/${path.split("?")[0].replace(/^\/+|\/+$/g, "")}`;
   const response = await fetch(apiUrl(path), {
     ...options,
     headers,
@@ -64,7 +81,15 @@ export async function request<T>(
   } catch {
     // Response was plain text
   }
+ if (response.status === 401 && !alreadyRetried && cleanPath !== REFRESH_PATH) {
+      const refreshed = await refreshSession();
 
+      if (refreshed) {
+        return request<T>(path, options, true);
+      }
+
+      throw new Error("SESSION_EXPIRED");
+    }
   if (!response.ok) {
     const message =
       typeof data === 'object' &&

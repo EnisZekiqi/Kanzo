@@ -76,6 +76,12 @@ const Navbar = () => {
               </a>
             ))}
           </div>
+            <Link
+              className="mt-3 flex w-full items-center justify-center rounded-2xl border border-copy/10 bg-copy px-4 py-3 text-sm font-medium text-background shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-copy/90 hover:shadow-md active:translate-y-0"
+              to="/login"
+            >
+              Sign in and keep creating
+            </Link>
         </div>
         </nav>
         </section>

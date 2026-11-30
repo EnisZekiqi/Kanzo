@@ -81,7 +81,7 @@ function searchTeam() {
         <p className='text-copy-lighter text-sm text-start '>Total Members : <strong className='text-copy'>{team?.length}</strong></p>
       <div className="flex flex-col md:flex-row items-center gap-4 md:gap-2 w-full md:w-fit">
         <input type="text" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder='Search members' className='w-full bg-transparent py-2.5 px-3 text-sm rounded-2xl text-copy border border-border outline-none placeholder:text-copy-light sm:w-60' />
-        <button onClick={searchTeam} className='flex items-center gap-1 bg-copy rounded-full w-full md:w-fit text-background px-3 py-2.5 text-sm font-medium'><Search/>Search</button>
+        <button onClick={searchTeam} className='flex items-center justify-center gap-1 bg-copy rounded-full w-full md:w-fit text-background px-3 py-2.5 text-sm font-medium'><Search/>Search</button>
       </div>
       </div>
       <div className="flex flex-col items-center justify-center gap-8">
