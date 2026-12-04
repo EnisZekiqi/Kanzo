@@ -1,12 +1,12 @@
 import { request } from "./apiClient";
-import {loginSchema, registerSchema, verifySchema} from "../schema/users"
+import {loginSchema, registerSchema, sessionSchema, verifySchema} from "../schema/users"
 import z from "zod";
 import type { joinCompanySchema } from "@/schema/company";
 
 export type RegisterUser = z.infer<typeof registerSchema>;
 export type verifyUser = z.infer<typeof verifySchema>
 export type loginUser = z.infer<typeof loginSchema>
-
+export type Session = z.infer<typeof sessionSchema>
 export const apiClient ={
     users:{
         createUser:async(payload:RegisterUser)=>{
@@ -41,12 +41,12 @@ export const apiClient ={
         }
     },
     auth:{
-        getSession:async()=>{
+        getSession:async():Promise<Session>=>{
             const data = await request<unknown>('api/auth/session',{
                 method:'GET',
                 credentials:'include'
             })
-            return data
+            return sessionSchema.parse(data)
         }
     }
 }

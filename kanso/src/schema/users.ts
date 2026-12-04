@@ -57,3 +57,33 @@ export const editUserSchema = z.object({
   }
 })
 
+const membershipSchema = z.object({
+  membershipId: z.string(),
+  companyId: z.string(),
+  companyName: z.string(),
+  companySlug: z.string().nullable(),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
+  logoUrl: z.string().nullable(),
+  status: z.enum(['ACTIVE', 'PENDING', 'REJECTED']),
+  firstName: z.string(),
+  lastName: z.string(),
+  email: z.string(),
+  emailVerifiedAt: z.iso.datetime(),
+  createdAt: z.iso.datetime(),
+})
+
+export const sessionSchema = z.union([
+  z.object({
+    authenticated: z.boolean(),
+    stage: z.literal('dashboard'),
+    userId: z.uuid(),
+    membership: membershipSchema,
+  }),
+
+  z.object({
+    authenticated: z.boolean(),
+    stage: z.string(),
+    userId: z.uuid().optional(),
+    membership: membershipSchema.optional(),
+  }),
+])

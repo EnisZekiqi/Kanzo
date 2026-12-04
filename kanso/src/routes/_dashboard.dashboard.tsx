@@ -262,7 +262,7 @@ function MemberDashboard() {
                   Active
                 </span>
                 <p className="text-xs flex items-center gap-2 text-copy-lighter">
-                  Joined at: <strong className='text-copy'>{new Date(project?.joinedAt).toLocaleDateString()}</strong>
+                  Joined at: <strong className='text-copy'>{project.joinedAt ? new Date(project.joinedAt).toLocaleDateString() : '—'}</strong>
                 </p>
               </div>
             </div>

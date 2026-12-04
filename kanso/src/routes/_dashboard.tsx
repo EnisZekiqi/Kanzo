@@ -129,7 +129,7 @@ function RouteComponent() {
       }) 
       }
       </nav>
-      <div className="space-y-2 w-full relative">
+      <div className="space-y-2 w-full relative z-[115]">
         <button
           onClick={() => {
             setNotification(prev => !prev)
@@ -151,7 +151,7 @@ function RouteComponent() {
       <button onClick={logOut} className='flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-copy-lighter hover:text-error-content cursor-pointer transition-all duration-300 hover:bg-error/70'><LogOut size={18}/>{showFull ? '':'Log Out'}</button>
       <AnimatePresence>
         {notification && (
-          <NotificationsModal role={session?.membership.role} showFull={showFull} />
+          <NotificationsModal role={session?.membership.role} closeNotification={()=>setNotification(false)} showFull={showFull} />
         )}
       </AnimatePresence>
       </div>
@@ -193,7 +193,7 @@ function RouteComponent() {
       }) 
       }
     </aside>
-    <div className="z-50 flex md:hidden items-center justify-end gap-2 bg-foreground/70 backdrop-blur-md rounded-full border border-border fixed top-4 right-4">
+    <div className="z-[105] flex md:hidden items-center justify-end gap-2 bg-foreground/70 backdrop-blur-md rounded-full border border-border fixed top-4 right-4">
         <button
           onClick={() => {
             setNotification(prev => !prev)
@@ -214,7 +214,7 @@ function RouteComponent() {
       <button onClick={logOut} className='flex w-fit items-center gap-2 p-2 text-sm font-medium text-copy-lighter hover:text-error-content cursor-pointer transition-all duration-300 hover:bg-error/70'><LogOut size={18}/></button>
       <AnimatePresence>
         {notification && (
-          <NotificationsModal role={session?.membership.role} showFull={showFull} />
+          <NotificationsModal role={session?.membership.role} showFull={showFull} closeNotification={()=>setNotification(false)} />
         )}
       </AnimatePresence>
       </div>

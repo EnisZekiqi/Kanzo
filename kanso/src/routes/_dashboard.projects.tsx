@@ -67,7 +67,7 @@ const openModal = useModal((state) => state.openModal)
         </button>
    }
     </div>
-    {isOwner && projects.length === 0
+    {isOwner && projects?.length === 0
     ? <section className='flex flex-col items-center justify-center h-full'>
         
      <div className="max-w-xl w-full flex flex-col items-center justify-center rounded-2xl border border-border bg-foreground px-6 py-10 text-center">
@@ -82,7 +82,7 @@ const openModal = useModal((state) => state.openModal)
     </p>
   </div>
     </section>
-    : !canManageProjects ? <EnterProject/> : <OwnerProjects projects={projects} owner={isOwner}/> 
+    : !canManageProjects ? <EnterProject/> : <OwnerProjects projects={projects ?? []} owner={isOwner}/> 
     }
     <ProjectModalHost />
     <Toast/>
@@ -120,7 +120,7 @@ function EnterProject() {
     return(
         <section className='flex items-center justify-center'>
            <AnimatePresence mode="wait">
-           {memberProjects?.length > 0 && createProject !== true ? 
+           {(memberProjects?.length ?? 0) > 0 && createProject !== true ? ( 
            <motion.div
            key="member-projects"
             initial={{ opacity: 0, y: 12 }}
@@ -134,10 +134,10 @@ function EnterProject() {
             </div>
             <button onClick={()=>setCreateProject(true)} className='rounded-full w-full md:w-fit text-center justify-center flex items-center gap-2 cursor-pointer bg-copy px-6 py-3 hover:bg-copy/80 text-sm font-medium text-primary-content transition-all'><Plus size={18}/> Join a Project</button>
             </div>
-             <div className={`grid ${memberProjects?.length > 1 ?'grid-cols-1 md:grid-cols-2':'grid-cols-1'} grid-cols-1 md:grid-cols-2 w-full gap-8`}>
+             <div className={`grid ${(memberProjects?.length ?? 0) > 1 ?'grid-cols-1 md:grid-cols-2':'grid-cols-1'} grid-cols-1 md:grid-cols-2 w-full gap-8`}>
               {memberProjects?.map((project) => (
             <article
-              key={project.projectKey}
+              key={project.projectId}
               className='group w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-foreground shadow-sm transition-all duration-200  hover:shadow-md'
             >
               <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
@@ -147,14 +147,17 @@ function EnterProject() {
                     <h3 className='truncate text-xl font-semibold tracking-tight text-copy sm:text-2xl'>
                       {project.projectName}
                     </h3>
-                    <p className='mt-1 text-xs font-medium uppercase tracking-wider text-copy-lighter'>
-                      Project key <strong className='ml-1 text-sm normal-case tracking-normal text-copy'>{project.projectKey}</strong>
+                    <p className='mt-2 flex items-center justify-between w-full text-xs font-medium uppercase tracking-wider text-copy-lighter'>
+                      <p className=''>Joined At</p> 
                     </p>
                   </div>
                 </div>
+                <div className="flex flex-col-reverse items-end gap-4">
+                  <strong className='ml-1 text-sm normal-case tracking-normal text-copy'>{new Date(project.joinedAt).toLocaleString()}</strong>
                 <span className='shrink-0 rounded-full border border-success/20 bg-success/10 px-2.5 py-1 text-xs font-semibold text-success'>
                   {project.projectStatus}
                 </span>
+                </div>
               </div>
 
               <div className="flex items-end justify-between gap-5 px-5 py-5 sm:px-6">
@@ -174,9 +177,9 @@ function EnterProject() {
             </article>
           ))}
              </div>
-           </motion.div>
+           </motion.div>)
            :
-           <motion.div
+          ( <motion.div
            initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -214,7 +217,7 @@ function EnterProject() {
                   Join Project
                 </button>
               </form>
-            </motion.div> 
+            </motion.div> )
           }
           </AnimatePresence>
         </section>
@@ -255,7 +258,7 @@ function ProjectSummaryCard({
   )
 }
 
-function OwnerProjects({projects,owner}: { projects: Project[],owner:string }) {
+function OwnerProjects({projects,owner}: { projects: Project[],owner:boolean }) {
 
     const [copiedProjectId,setCopiedProjectId]=useState<string | null>(null)
     const queryClient = useQueryClient()

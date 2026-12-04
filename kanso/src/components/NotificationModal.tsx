@@ -75,7 +75,13 @@ export function useNotificationsSocket(onNotification?: () => void) {
 }, [onNotification, queryClient, showToast]);
 }
 
-const NotificationsModal = ({role,showFull}:any) => {
+type Model = {
+    role: string;
+    showFull: boolean;
+    closeNotification?: () => void;
+};
+
+const NotificationsModal = ({ role, showFull, closeNotification }: Model) => {
 
     const {showToast}=useToast()
     const queryClient = useQueryClient();
@@ -120,14 +126,21 @@ const NotificationsModal = ({role,showFull}:any) => {
     }
     return (
         
-            <motion.section
+    <>
+    <motion.div
+    initial={{opacity:0}}
+    animate={{opacity:1}}
+    exit={{opacity:0}}
+    transition={{duration:0.2}}
+    onClick={closeNotification} className="fixed z-100 inset-0 bg-background/50 backdrop-blur-lg w-full"></motion.div>
+    <motion.section
             key="notifications-modal"
             data-lenis-prevent
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute  ${showFull ? '-right-68':'-right-3 md:-right-25'} transition-all duration-300 -bottom-80 md:bottom-20 z-50 flex max-h-96 w-80 flex-col overflow-hidden rounded-2xl border border-border/80 bg-background shadow-2xl shadow-black/10`}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1],delay:0.1 }}
+            className={`absolute  ${showFull ? '-right-68':'-right-3 md:-right-25'} z-105 transition-all duration-300 -bottom-80 md:bottom-20 z-50 flex max-h-96 w-80 flex-col overflow-hidden rounded-2xl border border-border/80 bg-background shadow-2xl shadow-black/10`}
         >
             <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
                 <h2 className="text-sm font-semibold text-copy">Notifications</h2>
@@ -175,6 +188,7 @@ const NotificationsModal = ({role,showFull}:any) => {
                 )}
             </div>
         </motion.section>
+    </>
        
     );
 }
