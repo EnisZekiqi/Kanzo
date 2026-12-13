@@ -10,9 +10,16 @@ export const Route = createFileRoute('/_auth')({
         
       })
     
-      if (session.stage === 'dashboard') {
+      switch (session.stage) {
+      case 'dashboard':
         throw redirect({ to: '/dashboard' })
-      }
+
+      case 'verify-email':
+        throw redirect({ to: '/verify-email' })
+
+      case 'company-onboarding':
+        throw redirect({ to: '/create-company' })
+    }
       return {session}
     },
   component: RouteComponent,

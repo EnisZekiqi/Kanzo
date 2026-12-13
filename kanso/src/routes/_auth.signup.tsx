@@ -9,6 +9,7 @@ import { Check, X, Eye,EyeClosed, Loader2 } from 'lucide-react';
 import Toast from '@/components/Toast';
 import { useState } from 'react';
 import { useToast } from '@/utils/useToast';
+import { useQueryClient } from '@tanstack/react-query'
 export const Route = createFileRoute('/_auth/signup')({
   component: RouteComponent,
 })
@@ -24,23 +25,31 @@ function RouteComponent() {
   const navigate = useNavigate()
   const [lookPw,setLookPw]=useState(false)
   const {showToast}=useToast()
-
+const queryClient = useQueryClient()
   const mutationRegister =useMutation({
     mutationFn: async (user: RegisterUser) => {
       const response = await API.users.createUser(user)
       return response
     },
-    onSuccess:()=>{
-      showToast({
-         kind:'success',
-        message:'Account created successfully! Verify will begin shortly.'
-      })
-      setTimeout(() => {
-        navigate({to:'/verify-email'})
-      }, 2000);
-    },
+    onSuccess: async () => {
+    showToast({
+      kind: 'success',
+      message: 'Account created successfully! Verify will begin shortly.',
+    })
+
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+
+    queryClient.removeQueries({
+      queryKey: ['auth-session'],
+    })
+
+    await navigate({ to: '/verify-email' })
+  },
     onError: (error) => {
-      console.error("API Error:", error)
+       showToast({
+         kind:'error',
+        message: error instanceof Error ? error.message : String(error)
+      })
       return
     },
   })
@@ -117,7 +126,7 @@ function RouteComponent() {
             ))}
             </div>
           </div>
-          <button disabled={mutationRegister.isPending} type='submit' className='px-4 py-3 rounded-2xl text-center hover:bg-primary-dark transition-all duration-300 w-full bg-primary text-primary-content cursor-pointer'>
+          <button disabled={mutationRegister.isPending} type='submit' className='px-4 py-3 rounded-2xl flex items-center justify-center text-center hover:bg-primary-dark transition-all duration-300 w-full bg-primary text-primary-content cursor-pointer'>
              {mutationRegister.isPending ? <Loader2 className="animate-spin" size={18} /> : "Sign Up"}
             </button>
         </form>

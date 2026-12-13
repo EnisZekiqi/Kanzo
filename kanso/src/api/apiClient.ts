@@ -91,16 +91,21 @@ const cleanPath = `/${path.split("?")[0].replace(/^\/+|\/+$/g, "")}`;
       throw new Error("SESSION_EXPIRED");
     }
   if (!response.ok) {
-    const message =
-      typeof data === 'object' &&
-      data !== null &&
-      'error' in data &&
-      typeof data.error === 'string'
+  const message =
+    typeof data === 'object' &&
+    data !== null &&
+    'message' in data &&
+    typeof data.message === 'string'
+      ? data.message
+      : typeof data === 'object' &&
+        data !== null &&
+        'error' in data &&
+        typeof data.error === 'string'
         ? data.error
         : `Request failed with status ${response.status}`
 
-    throw new ApiError(message, response.status, data)
-  }
+  throw new ApiError(message, response.status, data)
+}
 
   return data as T
 }

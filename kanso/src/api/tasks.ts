@@ -17,18 +17,28 @@ export const apiClient ={
             return data
         },
         getProjects:async():Promise<GetActiveProjects>=>{
-            const data = await request<unknown>('api/tasks/admin/projects/active',{
+            const data = await request<{
+            success: boolean
+            statusCode: number
+            message: string
+            data: GetActiveProjects
+            }>('api/tasks/admin/projects/active',{
              method:'GET',
              credentials:'include'
              })
-             return getActiveProjects.parse(data)
+             return getActiveProjects.parse(data.data)
         },
         getProjectsMember:async():Promise<GetActiveMemberProjects>=>{
-           const data = await request<unknown>('api/tasks/member/projects/active',{
+           const data = await request<{
+            success: boolean
+            statusCode: number
+            message: string
+            data: GetActiveMemberProjects
+           }>('api/tasks/member/projects/active',{
              method:'GET',
              credentials:'include'
              })
-             return data as GetActiveMemberProjects
+             return data.data as GetActiveMemberProjects
         },
         changeStatus:async(status:string,projectId:string,taskId:string)=>{
             const data = await request<unknown>('api/tasks/member/projects/change-status',{

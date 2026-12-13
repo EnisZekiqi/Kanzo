@@ -15,6 +15,15 @@ export const registerSchema = z.object({
   password: passwordSchema,
 });
 
+export const registerResultSchema = z.object({
+  data: z.object({
+    id: z.uuid(),
+  }),
+  message: z.string(),
+  statusCode: z.literal(201),
+  success: z.literal(true),
+});
+
 export const verifySchema = z.object({
    code:z.string().length(6, "Verification code must be 6 characters")
 })

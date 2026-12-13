@@ -308,8 +308,8 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
 
                         <div className="flex items-center gap-2 pt-1">
                           <span className="text-xs font-medium text-copy">
-                            {project.assignedMember.firstName}{" "}
-                            {project.assignedMember.lastName}
+                            {project.assignedMember.memberFirstName}{" "}
+                            {project.assignedMember.memberLastName}
                           </span>
 
                           <span className="text-xs text-copy-light">
@@ -335,7 +335,7 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
                           type="button"
                           className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-copy-light transition hover:bg-background hover:text-copy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copy/30"
                           aria-label={`Change status for ${task.taskTitle}`}
-                          aria-expanded={openStatus}
+                          aria-expanded={openStatus === task.taskId}
                         >
                           <span className="text-copy-lighter group-hover:text-copy">Change status</span>
                           <ArrowUpRight className="transition-transform duration-200 group-hover:rotate-45" size={18} />
@@ -682,7 +682,7 @@ if (isLoading) {
 
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
                           <span className="text-copy-lighter">
-                            Position <strong className="ml-1 text-copy-light">{tasks.position}</strong>
+                            Priority <strong className="ml-1 text-copy-light">{tasks.taskPriority}</strong>
                           </span>
                           <span className="flex items-center gap-1.5 text-copy-lighter">
                             <UserRound size={13} />
@@ -702,6 +702,7 @@ if (isLoading) {
           )
         })}
       </div>
+      <Toast/>
       <ProjectModalHost />
     </motion.section>
   }
