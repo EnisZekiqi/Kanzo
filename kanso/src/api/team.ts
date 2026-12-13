@@ -19,11 +19,16 @@ export const apiClient ={
             limit:String(limit),
             search
            })
-            const data = await request<unknown>(`api/team/company?${params.toString()}`,{
+            const data = await request<{
+               success: boolean
+            statusCode: number
+               message: string
+            data: wholeSchema 
+            }>(`api/team/company?${params.toString()}`,{
                 method:'GET',
                 credentials:'include'
             });
-             return wholeSchema.parse(data)
+             return wholeSchema.parse(data.data)
         },
         changeRole:async(memberId:string,status:string)=>{
             const data = await request<unknown>('api/team/company/role',{
@@ -34,18 +39,28 @@ export const apiClient ={
             return data
         },
         getMemberDashboard:async():Promise<MemberDashboard>=>{
-          const data = await request<unknown>('api/team/company/dashboard/member',{
+          const data = await request<{
+            success: boolean
+            statusCode: number
+            message: string
+            data: MemberDashboard
+          }>('api/team/company/dashboard/member',{
                 method:'GET',
                 credentials:'include'
             });
-            return memberDashboardSchema.parse(data)
+            return memberDashboardSchema.parse(data.data)
         },
         getAdminDashboard:async():Promise<AdminDashboard>=>{
-          const data = await request<unknown>('api/team/company/dashboard/admin',{
+          const data = await request<{
+            success: boolean
+            statusCode: number
+            message: string
+            data: AdminDashboard
+          }>('api/team/company/dashboard/admin',{
                 method:'GET',
                 credentials:'include'
             });  
-            return adminDashboardSchema.parse(data)
+            return adminDashboardSchema.parse(data.data)
         }
       
     },

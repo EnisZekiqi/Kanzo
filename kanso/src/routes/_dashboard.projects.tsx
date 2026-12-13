@@ -15,6 +15,7 @@ import { Tooltip } from 'react-tooltip'
 import Toast from '@/components/Toast'
 import { useModal } from '@/utils/useModal'
 import ProjectModalHost from '@/components/modal/ProjectModalHost'
+import { ErrorState } from '@/utils/ErrorWrapper'
 
 export const Route = createFileRoute('/_dashboard/projects')({
   component: RouteComponent,
@@ -30,7 +31,7 @@ function RouteComponent() {
 
 const openModal = useModal((state) => state.openModal)
 
-  const {data:projects,isLoading,error}=useQuery({
+  const {data:projects,isLoading,error,refetch,isRefetching}=useQuery({
     queryKey:['company-projects'],
     queryFn:()=>API.companyMe.getProjects()
   })
@@ -41,7 +42,16 @@ const openModal = useModal((state) => state.openModal)
   }
 
   if (error) {
-    return 'Error...'
+    return (
+          <ErrorState
+          variant="page"
+          title="Failed to load projects"
+          message="There was a problem connection to the server.Retry to check again"
+          onRetry={refetch}
+          error={error}
+          isRetrying={isRefetching}
+        />
+        )
   }
 
   return (
@@ -94,7 +104,7 @@ function EnterProject() {
     const [link,setLink]=useState('')
     const [createProject,setCreateProject]=useState(false)
     const {showToast}=useToast()
-    const {data:memberProjects,isLoading,error}=useQuery({
+    const {data:memberProjects,isLoading,error,refetch,isRefetching}=useQuery({
       queryKey:['members-project'],
       queryFn:()=>API.companyMember.getProjectMember()
     })
@@ -114,7 +124,16 @@ function EnterProject() {
     }
 
     if (error) {
-      return 'Error../'
+       return (
+          <ErrorState
+            variant="page"
+            title="Failed to load projects"
+            message="There was a problem connection to the server.Retry to check again"
+            onRetry={refetch}
+            error={error}
+            isRetrying={isRefetching}
+          />
+          )
     }
 
     return(

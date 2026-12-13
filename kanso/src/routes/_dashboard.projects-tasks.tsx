@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useToast } from '@/utils/useToast'
 import Toast from '@/components/Toast'
+import { ErrorState } from '@/utils/ErrorWrapper'
 
 type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
 type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
@@ -48,7 +49,7 @@ const isMember = role === 'MEMBER'
 
   
 function memberFunction() {
-const {data:projects,isLoading,error}=useQuery({
+const {data:projects,isLoading,error,refetch,isRefetching}=useQuery({
     queryKey:['project-tasks'],
     queryFn:()=>API.task.getProjectsMember()
 
@@ -114,7 +115,16 @@ const statusPopupRef = useRef<HTMLDivElement | null>(null)
     return 'Loading...'
   }
   if (error) {
-    return 'ERROR...'
+    return (
+         <ErrorState
+         variant="page"
+         title="Failed to load the team"
+         message="There was a problem connection to the server.Retry to check again"
+         onRetry={refetch}
+         error={error}
+         isRetrying={isRefetching}
+       />
+       )
   }
   
   

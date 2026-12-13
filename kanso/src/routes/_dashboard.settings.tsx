@@ -333,8 +333,8 @@ const EditForm = useForm<EditUser>({
   mode: "onBlur",
    criteriaMode: "all", 
     defaultValues: {
-      firstName: user.firstName,
-      lastName: user.lastName,
+      firstName: user?.firstName ?? undefined,
+      lastName: user?.lastName ?? undefined,
     },
 });
 

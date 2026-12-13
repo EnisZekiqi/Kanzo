@@ -24,20 +24,58 @@ const Toast = () => {
     return ( 
         <AnimatePresence mode="wait" >
         <motion.div
-        initial={{opacity:0,y:15}}
-        animate={{opacity:1,y:0}}
-        exit={{opacity:0,y:15}}
-        transition={{duration:0.3,ease:'easeOut'}}
-        className="fixed bottom-4 right-4 space-y-2 w-[300px] p-2 z-[5000] bg-foreground rounded-2xl border border-border">
-         <div className="flex justify-between w-full items-center">
-            <div className="flex items-center gap-2">
-            <span className={`rounded-full p-0.5 ${toastStyle.bgicon}`}>{toastStyle.icon}</span>
-            <h3 className="text-copy text-lg font-medium">{toastStyle.title}</h3>
-         </div>
-         <button onClick={hideToast} className="text-copy-light hover:text-copy transition-all duration-300"><X size={18}/></button>
-         </div>
-         <p className="text-copy-light text-sm tracking-tight">{message}</p>
-        </motion.div>
+      key={message} // Re-animates smoothly if a new toast replaces an active one
+      role="status"
+      aria-live="polite"
+      initial={{ opacity: 0, y: 20, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 12, scale: 0.96 }}
+      transition={{
+        type: 'spring',
+        stiffness: 420,
+        damping: 30,
+      }}
+      className="fixed bottom-5 right-5 z-[5000] w-[340px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-border bg-foreground p-4 shadow-xl shadow-black/10 backdrop-blur-md"
+    >
+      <div className="flex items-start gap-3">
+        {/* Icon Badge */}
+        <span
+          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${toastStyle.bgicon}`}
+        >
+          {toastStyle.icon}
+        </span>
+
+        {/* Text Content */}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="truncate text-sm font-semibold leading-5 text-copy">
+              {toastStyle.title}
+            </h3>
+
+            <button
+              type="button"
+              onClick={hideToast}
+              aria-label="Close notification"
+              className="-mr-1 -mt-1 rounded-lg p-1 text-copy-light transition-colors hover:bg-border/40 hover:text-copy"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <p className="mt-1 text-xs leading-relaxed text-copy-light">
+            {message}
+          </p>
+        </div>
+      </div>
+
+      {/* Subtle Auto-Dismiss Progress Bar (matches your auto-close timer, e.g. 4s) */}
+      <motion.div
+        initial={{ scaleX: 1 }}
+        animate={{ scaleX: 0 }}
+        transition={{ duration: 2.5, ease: 'linear' }}
+        className={`absolute bottom-0 left-0 right-0 h-[2.5px] origin-left opacity-75 ${toastStyle.bgicon}`}
+      />
+    </motion.div>
         </AnimatePresence>
      );
 }

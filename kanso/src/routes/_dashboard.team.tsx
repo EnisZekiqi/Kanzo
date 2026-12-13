@@ -4,6 +4,9 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Check, Crown, Dot, Ellipsis, Search } from 'lucide-react'
 import { useState } from 'react'
 import { motion } from 'motion/react'
+import { ErrorState } from '@/utils/ErrorWrapper'
+import Toast from '@/components/Toast'
+import { useToast } from '@/utils/useToast'
 export const Route = createFileRoute('/_dashboard/team')({
   validateSearch: (search: Record<string, unknown>) => ({
     search_query: typeof search.search_query === 'string'
@@ -23,13 +26,13 @@ function RouteComponent() {
 const navigate = useNavigate({ from: Route.fullPath })
 
   const [open,setOpen]=useState('')
-  const [roleOverrides, setRoleOverrides] = useState<Record<string, 'MEMBER' | 'ADMIN'>>('')
+  const [roleOverrides, setRoleOverrides] = useState<Record<string, 'MEMBER' | 'ADMIN' | ''>>({})
   const [roleDrafts, setRoleDrafts] = useState<Record<string, 'MEMBER' | 'ADMIN'>>({})
   const [activePage,setActivePage]=useState(1)
   const [search,setSearch]=useState(search_query)
- 
+  const {showToast}=useToast()
 
-  const {data,isLoading,error}=useQuery({
+  const {data,isLoading,error,refetch,isRefetching}=useQuery({
     queryKey:['team-members',activePage,search_query],
     queryFn: () => API.team.getTeam({ page: activePage, limit: 10, search: search_query })
   })
@@ -40,7 +43,7 @@ const navigate = useNavigate({ from: Route.fullPath })
   
 function searchTeam() {
   navigate({
-    search: (previous) => ({
+    search: (previous:any) => ({
       ...previous,
       search_query: search,
     }),
@@ -54,7 +57,16 @@ function searchTeam() {
     return 'Loading...'
   }
  if (error) {
-    return 'Error...'
+    return (
+      <ErrorState
+      variant="page"
+      title="Failed to load the team"
+      message="There was a problem connection to the server.Retry to check again"
+      onRetry={refetch}
+      error={error}
+      isRetrying={isRefetching}
+    />
+    )
   }
 
   return (
@@ -163,6 +175,10 @@ function searchTeam() {
                   }))
                   await changeRoles(members.memberId, selectedRole as 'MEMBER' | 'ADMIN')
                   setOpen('')
+                  showToast({
+                    kind:'success',
+                    message:`${members.firstName}'s role changed successfully`
+                  })
                 }}
                 className="mt-1 rounded-lg bg-copy px-3 py-2 text-sm font-semibold text-background transition-colors hover:bg-copy/80 cursor-pointer"
               >
@@ -185,6 +201,7 @@ function searchTeam() {
         </div>
       </div>
       </div>
+      <Toast/>
     </motion.section>
   )
 }

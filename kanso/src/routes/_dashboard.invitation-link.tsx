@@ -6,6 +6,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { CalendarClock, Check, Copy, X } from 'lucide-react'
 import { useState, type MouseEvent } from 'react'
 import { motion } from 'motion/react'
+import { ErrorState } from '@/utils/ErrorWrapper'
 export const Route = createFileRoute('/_dashboard/invitation-link')({
   component: RouteComponent,
 })
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/_dashboard/invitation-link')({
 function RouteComponent() {
     const [copy,setCopy]=useState(false)
 
-    const {data,isLoading,error}=useQuery({
+    const {data,isLoading,error,refetch,isRefetching}=useQuery({
         queryKey:['invitation-link'],
         queryFn:()=>API.companyMe.getLink()
     })
@@ -60,7 +61,16 @@ function RouteComponent() {
     }
 
     if (error) {
-       return 'error...' 
+        return (
+             <ErrorState
+             variant="page"
+             title="Failed to load the team"
+             message="There was a problem connection to the server.Retry to check again"
+             onRetry={refetch}
+             error={error}
+             isRetrying={isRefetching}
+           />
+           )
     }
 
   return (

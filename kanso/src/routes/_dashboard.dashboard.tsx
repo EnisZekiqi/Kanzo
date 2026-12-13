@@ -4,6 +4,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { ArrowRight, CheckCircle2, CircleAlert, FolderGit2, ListTodo, Timer, Activity } from 'lucide-react'
+import { ErrorState } from '@/utils/ErrorWrapper'
 export const Route = createFileRoute('/_dashboard/dashboard')({
   component: RouteComponent,
 })
@@ -278,7 +279,7 @@ function MemberDashboard() {
 }
 function AdminDashboard() {
 
-  const {data:admin,isLoading,error}=useQuery({
+  const {data:admin,isLoading,error,refetch,isRefetching}=useQuery({
     queryKey:['admin-dashboard'],
     queryFn:()=>API.team.getAdminDashboard()
   })
@@ -287,9 +288,14 @@ function AdminDashboard() {
   }
   if (error) {
   return (
-    <p className="text-error">
-      Failed to load your dashboard. Please try again.
-    </p>
+     <ErrorState
+          variant="page"
+          title="Failed to load the dashboard"
+          message="There was a problem connection to the server.Retry to check again"
+          onRetry={refetch}
+          error={error}
+          isRetrying={isRefetching}
+        />
   )
 }
 
